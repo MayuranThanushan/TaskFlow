@@ -39,7 +39,7 @@ public sealed partial class WorkspaceReads
         long? project=null;
         if(d.ProjectId is not null){if(!long.TryParse(d.ProjectId,NumberStyles.None,CultureInfo.InvariantCulture,out var p)||p<=0||Id(p)!=d.ProjectId)throw InvalidView("Invalid project.");project=p;}
         if(d.Surface!="work"&&project is null)throw InvalidView("A task list or board requires a project.");
-        var allowed=d.Surface switch {"work"=>new[]{"search","assignment","queue","status","priority","fromDate","throughDate","fromUtc","toUtc","pageSize","sortBy","sortDirection"},"tasks"=>new[]{"search","status","priority","assigneeId","pageSize","sortBy","sortDirection"},_=>Array.Empty<string>()};
+        var allowed=d.Surface switch {"work"=>new[]{"search","assignment","queue","status","priority","fromDate","throughDate","fromUtc","toUtc","pageSize","sortBy","sortDirection"},"tasks"=>new[]{"search","status","priority","assigneeId","labelId","pageSize","sortBy","sortDirection"},_=>Array.Empty<string>()};
         foreach(var (key,value) in d.Filters)
         {
             if(!allowed.Contains(key,StringComparer.Ordinal)||value is null||value.Length==0||value.Length>200)throw InvalidView("Unsupported or invalid saved filter.");
@@ -49,7 +49,7 @@ public sealed partial class WorkspaceReads
                 "status"=>new[]{"ToDo","InProgress","Done"}.Contains(value),"priority"=>new[]{"Low","Medium","High"}.Contains(value),
                 "sortDirection"=>new[]{"asc","desc"}.Contains(value),"sortBy"=>(d.Surface=="work"?new[]{"title","dueDateUtc","createdAtUtc"}:new[]{"title","priority","dueDateUtc","createdAtUtc","rank"}).Contains(value),
                 "pageSize"=>int.TryParse(value,NumberStyles.None,CultureInfo.InvariantCulture,out var size)&&size>=1&&size<=100,
-                "assigneeId"=>long.TryParse(value,NumberStyles.None,CultureInfo.InvariantCulture,out var user)&&user>0,
+                "assigneeId" or "labelId"=>long.TryParse(value,NumberStyles.None,CultureInfo.InvariantCulture,out var user)&&user>0,
                 "fromDate" or "throughDate"=>DateOnly.TryParseExact(value,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out var day)&&day.Year>=1000&&day.Year<9999,
                 "fromUtc" or "toUtc"=>System.Text.RegularExpressions.Regex.IsMatch(value,@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?(?:Z|[+-]\d{2}:\d{2})$")&&DateTimeOffset.TryParse(value,CultureInfo.InvariantCulture,DateTimeStyles.None,out var date)&&date.UtcDateTime.Year>=1000,
                 _=>false};

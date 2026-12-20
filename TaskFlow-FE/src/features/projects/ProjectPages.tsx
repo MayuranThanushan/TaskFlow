@@ -1,3 +1,5 @@
+import { MoreFilters } from '../../components/MoreFilters'
+import { ProjectNav } from './ProjectNav'
 import { useCompany } from '../companies/company-context'
 import { Confirmation, FieldError, RetryError, Pagination } from '../../components/Feedback'
 import type { ProjectWrite } from './types'
@@ -28,10 +30,12 @@ function QueryForm({ params, apply }: { params: URLSearchParams; apply: (params:
     apply(next)
   }}>
     <div><label htmlFor="project-search">Search projects</label><input id="project-search" type="search" maxLength={200} value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by name" /></div>
+    <button className="button primary" type="submit">Apply</button>
+    <MoreFilters active={0}>
     <div><label htmlFor="project-sort">Sort by</label><select id="project-sort" value={sortBy} onChange={event => setSortBy(event.target.value)}><option value="createdAtUtc">Created date</option><option value="updatedAtUtc">Updated date</option><option value="name">Name</option></select></div>
     <div><label htmlFor="project-direction">Order</label><select id="project-direction" value={direction} onChange={event => setDirection(event.target.value)}><option value="desc">Descending</option><option value="asc">Ascending</option></select></div>
     <div><label htmlFor="project-size">Per page</label><select id="project-size" value={pageSize} onChange={event => setPageSize(event.target.value)}>{[10, 20, 50, 100].map(size => <option key={size} value={size}>{size}</option>)}</select></div>
-    <button className="button subtle" type="submit">Apply</button><Link className="text-link" to="/projects">Reset</Link>
+    <Link className="text-link" to="/projects">Reset</Link></MoreFilters>
   </form>
 }
 
@@ -44,7 +48,7 @@ export function ProjectsPage({ client }: { client: ApiClient }) {
   const { result, retry } = useApiResource<ProjectPage>(client, '/projects' + (query ? '?' + query : ''))
   const changePage = (page: number) => { const next = new URLSearchParams(params); next.set('page', String(page)); setParams(next) }
   return <section className="projects-page">
-    <div className="page-heading"><div><p className="eyebrow">Your workspace</p><h1>Projects</h1><p className="muted">Projects you own or work on.</p></div>{role !== "Guest" && <Link className="button primary" to="/projects/new">New project</Link>}</div>
+    <div className="page-heading"><div><h1>Projects</h1><p className="muted">Projects you own or work on.</p></div>{role !== "Guest" && <Link className="button primary" to="/projects/new">New project</Link>}</div>
     {location.state?.deleted && <p role="status" className="notice">Project deleted.</p>}
     <QueryForm key={query} params={params} apply={setParams} />
     {result.status === 'loading' && <p role="status" className="project-state">Loading projects...</p>}
@@ -142,12 +146,13 @@ export function ProjectDetailPage({ client }: { client: ApiClient }) {
       {result.error.status !== 404 && result.error.status !== 400 && <button className="button subtle" onClick={retry}>Try again</button>}
     </div>}
     {result.status === 'ready' && <>
+      {client.resourceKey.startsWith('workspace:') && <ProjectNav client={client} projectId={projectId} />}
       {location.state?.updated && <p role="status" className="notice">Project updated.</p>}
       {location.state?.created && <p role="status" className="notice">Project created.</p>}
       <div className="page-heading"><div><p className="eyebrow">{session.user?.id === result.data.ownerId ? 'Your project' : 'Shared project'}</p><h1>{result.data.name}</h1><p className="muted">Created <time dateTime={result.data.createdAtUtc}>{date(result.data.createdAtUtc)}</time></p></div>{session.user?.id === result.data.ownerId && <ProjectActions key={projectId} client={client} project={result.data} />}</div>
       <section className="project-about" aria-labelledby="project-about"><h2 id="project-about">About this project</h2><p className="project-description">{result.data.description || 'No description added.'}</p></section>
       <section className="project-about"><h2>Tasks</h2><p>Plan the next steps and track your project work.</p><div className="form-actions"><Link className="button primary" to={'/projects/' + encodeURIComponent(projectId) + '/tasks'}>View tasks</Link>{client.resourceKey.startsWith('workspace:') && <Link className="button subtle" to={'/projects/' + encodeURIComponent(projectId) + '/board'}>Open board</Link>}</div></section>
-      <section className="project-about"><h2>Project history</h2><p>See changes to this project, its tasks and membership.</p><Link className="button subtle" to={'/projects/' + encodeURIComponent(projectId) + '/activity'}>View activity</Link></section>
+      {!client.resourceKey.startsWith('workspace:') && <section className="project-about"><h2>Project history</h2><p>See changes to this project, its tasks and membership.</p><Link className="button subtle" to={'/projects/' + encodeURIComponent(projectId) + '/activity'}>View activity</Link></section>}
       {companyAccess.invitationsEnabled && (companyAccess.role === 'Owner' || companyAccess.role === 'Admin') && session.user?.id === result.data.ownerId && <section className="project-about"><h2>Invite a teammate</h2><p>New teammates can review an invitation and verify their email before joining this project.</p><Link className="button subtle" to={'/projects/' + projectId + '/invitations'}>Manage project invitations</Link></section>}
       <ProjectMembers onAccessChanged={retry} key={'members:' + projectId} client={client} projectId={projectId} owner={session.user?.id === result.data.ownerId} />
       <section className="project-progress" aria-labelledby="progress-heading"><h2 id="progress-heading">Project progress</h2><dl><div><dt>Total tasks</dt><dd>{result.data.totalTasks}</dd></div><div><dt>Completed tasks</dt><dd>{result.data.completedTasks}</dd></div><div><dt>Progress</dt><dd>{result.data.progressPercentage}%</dd></div></dl>

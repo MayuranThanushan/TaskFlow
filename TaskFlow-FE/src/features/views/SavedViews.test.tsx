@@ -32,7 +32,7 @@ function setup(options: { initial?: string; defaultId?: string; role?: string; m
  render(<MemoryRouter initialEntries={[options.initial ?? '/companies/1/work']}><AuthProvider client={root}><CompanyContext.Provider value={{role:options.role ?? 'Owner',lifecycleEnabled:true}}><Routes><Route path="/companies/:workspaceId/work" element={<><Location /><SavedViews client={client} surface="work" /></>} /><Route path="/companies/:workspaceId/views/:viewId" element={<SavedViewPage client={client} />} /></Routes></CompanyContext.Provider></AuthProvider></MemoryRouter>)
  return state
 }
-async function open() { await userEvent.click(screen.getByText('Saved views & preferences')); await screen.findByRole('option',{name:'Overdue work (Personal / work)'}) }
+async function open() { await userEvent.click(screen.getByText('Saved views')); await screen.findByRole('option',{name:'Overdue work (Personal / work)'}) }
 async function choose() { await open(); await userEvent.selectOptions(screen.getByLabelText('Saved view'),'10') }
 describe('saved views and preferences',()=>{
  it('applies a persisted default on an unfiltered entry and keeps Reset reset',async()=>{setup({defaultId:'10'});await waitFor(()=>expect(screen.getByLabelText('Current route').textContent).toContain('queue=overdue'));await userEvent.click(screen.getByRole('button',{name:'Reset route'}));expect(screen.getByLabelText('Current route')).toHaveTextContent('/companies/1/work');expect(screen.getByLabelText('Current route').textContent).not.toContain('?')})

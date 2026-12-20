@@ -33,10 +33,14 @@ public static class AuthenticationExtensions
         });
         services.AddAuthentication(options =>
         {
-            options.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
+            options.DefaultAuthenticateScheme = "TaskFlow";
             options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
             options.DefaultSignInScheme = IdentityConstants.ApplicationScheme;
         }).AddIdentityCookies();
+        // A TaskFlow key header selects the key scheme outright; a cookie on the same request is ignored.
+        services.AddAuthentication().AddPolicyScheme("TaskFlow", null, options => options.ForwardDefaultSelector = context =>
+                context.Request.Headers.Authorization.ToString().StartsWith(ApiKeyAuthenticationHandler.Prefix, StringComparison.Ordinal) ? ApiKeyAuthenticationHandler.SchemeName : IdentityConstants.ApplicationScheme)
+            .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationHandler.SchemeName, null);
         services.AddAuthorization();
         services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
         services.AddOptions<SecurityStampValidatorOptions>().Configure<TimeProvider>((options, clock) => options.TimeProvider = clock);
@@ -96,6 +100,10 @@ public static class AuthenticationExtensions
             options.AddPolicy("governance", context => RateLimitPartition.GetFixedWindowLimiter(
                 context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value is { } actor ? "actor:" + actor : "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true }));
+            // Applies to API keys only; browser sessions keep their existing endpoint policies.
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context => context.User.FindFirst(ApiKeyAuthenticationHandler.KeyClaim)?.Value is { } key
+                ? RateLimitPartition.GetFixedWindowLimiter("key:" + key, _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1), QueueLimit = 0, AutoReplenishment = true })
+                : RateLimitPartition.GetNoLimiter("session"));
             options.OnRejected = async (context, token) =>
             {
                 if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retry))

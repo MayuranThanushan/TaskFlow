@@ -2,7 +2,10 @@ import { SavedViewPage } from '../views/SavedViews'
 import { WorkEntry } from '../work/WorkEntry'
 import { BoardEntry } from '../board/BoardEntry'
 import { InvitationManagerPage } from '../invitations/InvitationManager'
-import { NotificationInboxPage, NotificationNavLink } from '../notifications/NotificationInboxPage'
+import { NotificationInboxPage } from '../notifications/NotificationInboxPage'
+import { CompanyShell } from '../shell/CompanyShell'
+import { ProjectCalendarPage, ProjectPlanningPage, CompanyPlanPage, DeveloperPage } from '../lazy-pages'
+import { integrationsEnabled, planningEnabled, platformEnabled } from '../flags'
 import { CompanyPolicyPage } from './CompanyPolicyPage'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -18,6 +21,7 @@ import { ActivityPage } from '../activity/ActivityPage'
 import { ActivityHub } from '../activity/ActivityHub'
 import { CompanyContext } from './company-context'
 import { CompanyTeamPage, CompanyAuditPage } from './LifecyclePages'
+import { Badge, Icon } from '../../components/Workspace'
 import { Pagination, RetryError } from '../../components/Feedback'
 
 export type Company = components['schemas']['WorkspaceDto']
@@ -58,15 +62,14 @@ export function CompaniesPage({ client }: { client: ApiClient }) {
     } catch (failure) { if (alive.current) setSaveError(asApiError(failure).message) }
     finally { lock.current = false; if (alive.current) setPending(false) }
   }
-  return <section className="projects-page"><div className="page-heading"><div><p className="eyebrow">Your organizations</p><h1>Companies</h1><p className="muted">Choose a company to open its projects. Switching clears open forms and filters.</p></div></div>
+  return <section className="projects-page company-directory"><div className="page-heading"><div><h1>Companies</h1><p className="muted">Choose where you want to work. Each company keeps its own projects, people and filters.</p></div></div>
     {error ? <RetryError message={error} retry={() => { setError(''); setResult(undefined); setAttempt(a => a + 1) }} /> : !result ? <p role="status">Loading companies...</p> : <>
-      <ul className="project-grid">{result.items.map(company => <li className="project-card" key={company.id}><span className="badge">{company.role}</span><h2>{company.name}</h2><Link className="button primary" to={'/companies/' + company.id + '/dashboard'}>Open {company.name}</Link></li>)}</ul>
-      {result.totalCount === 0 && <p>You do not belong to a company yet. Create one below to get started.</p>}
+      {result.totalCount === 0 ? <p className="notice">You do not belong to a company yet. Create one below to get started.</p> : <ul className="company-list">{result.items.map(company => <li key={company.id}><Link className="company-row" to={'/companies/' + company.id + '/dashboard'}><span className="sr-only">Open </span><span className="company-mark" aria-hidden="true">{company.name.slice(0, 1).toUpperCase()}</span><span className="company-row-name">{company.name}</span><Badge value={company.role.toLowerCase()}>{company.role}</Badge><Icon name="arrow" size={18} /></Link></li>)}</ul>}
       <Pagination label="Company pages" page={result.page} totalPages={result.totalPages} onPage={p => { setResult(undefined); setPage(p) }} />
     </>}
-    <form className="project-card company-create" aria-label="Create company" onSubmit={event => void create(event)}><h2>Create a company</h2><p>You will be its owner. Other companies and their projects stay separate.</p>
-      <div className="form-field"><label htmlFor="company-name">Company name</label><input id="company-name" required maxLength={150} value={name} onChange={event => setName(event.target.value)} disabled={pending} /></div>
-      {saveError && <p role="alert">{saveError}</p>}<button className="button primary" disabled={pending || !name.trim()}>{pending ? 'Creating company...' : 'Create company'}</button>
+    <form className="panel company-create" aria-label="Create company" onSubmit={event => void create(event)}><h2>Create a company</h2><p className="muted">You will be its owner. Other companies and their projects stay separate.</p>
+      <div className="inline-form"><div className="form-field"><label htmlFor="company-name">Company name</label><input id="company-name" required maxLength={150} value={name} onChange={event => setName(event.target.value)} disabled={pending} /></div>
+      <button className="button primary" disabled={pending || !name.trim()}>{pending ? 'Creating company...' : 'Create company'}</button></div>{saveError && <p className="field-error" role="alert">{saveError}</p>}
     </form>
   </section>
 }
@@ -94,8 +97,8 @@ function CompanyContent({ client, workspaceId, lifecycleEnabled, invitationsEnab
   useEffect(() => () => scoped.cancelRequests(), [scoped])
   if (error) return <section><h1>Company not available.</h1><RetryError message={error} retry={() => { setError(''); setAttempt(a => a + 1) }} /><Link to="/companies">Choose a company</Link></section>
   if (!company) return <p role="status">Opening company...</p>
-  return <CompanyContext value={{ lifecycleEnabled, invitationsEnabled, role: company.role }}><div className="company-switchbar"><strong>{company.name}</strong><span>{company.role}</span> <Link to="/companies">Switch company</Link><span>Open forms are cleared when switching.</span></div>
-    {lifecycleEnabled && <nav className="company-tabs" aria-label="Company navigation"><Link to={'/companies/' + workspaceId + '/dashboard'}>Overview</Link><Link to={'/companies/' + workspaceId + '/projects'}>Projects</Link><Link to={'/companies/' + workspaceId + '/team'}>Team & access</Link>{notificationsEnabled && <NotificationNavLink revision={notificationRevision} client={scoped} workspaceId={workspaceId} />}{(company.role === 'Owner' || company.role === 'Admin') && <>{invitationsEnabled && <Link to={'/companies/' + workspaceId + '/invitations'}>Invitations</Link>}<Link to={'/companies/' + workspaceId + '/audit'}>Company audit</Link><Link to={'/companies/' + workspaceId + '/policy'}>Policy &amp; capacity</Link></>}</nav>}<Routes>
+  return <CompanyContext value={{ lifecycleEnabled, invitationsEnabled, role: company.role }}><CompanyShell client={scoped} company={company} lifecycleEnabled={lifecycleEnabled} invitationsEnabled={invitationsEnabled} notificationsEnabled={notificationsEnabled} notificationRevision={notificationRevision} />
+  <Routes>
     {notificationsEnabled && <Route path="notifications" element={<NotificationInboxPage client={scoped} onChanged={() => setNotificationRevision(value => value + 1)} />} />}
     {lifecycleEnabled && <><Route path="team" element={<CompanyTeamPage client={scoped} company={company} refreshCompany={() => setAttempt(a => a + 1)} />} /><Route path="audit" element={<CompanyAuditPage client={scoped} />} /><Route path="policy" element={<CompanyPolicyPage client={scoped} owner={company.role === "Owner"} />} /></>}
     <Route path="invitations" element={<InvitationManagerPage client={scoped} />} />
@@ -108,6 +111,9 @@ function CompanyContent({ client, workspaceId, lifecycleEnabled, invitationsEnab
     <Route path="projects/:projectId" element={<ProjectDetailPage client={scoped} />} />
     <Route path="projects/:projectId/edit" element={<EditProjectPage client={scoped} />} />
     <Route path="projects/:projectId/board" element={<BoardEntry client={scoped} />} />
+    {planningEnabled() && <><Route path="projects/:projectId/calendar" element={<ProjectCalendarPage client={scoped} />} /><Route path="projects/:projectId/planning" element={<ProjectPlanningPage client={scoped} />} /></>}
+    {lifecycleEnabled && platformEnabled() && <Route path="plan" element={<CompanyPlanPage client={scoped} company={company} />} />}
+    {lifecycleEnabled && integrationsEnabled() && <Route path="developer" element={<DeveloperPage client={scoped} company={company} />} />}
     <Route path="projects/:projectId/tasks" element={<TasksPage client={scoped} />} />
     <Route path="projects/:projectId/tasks/new" element={<NewTaskPage client={scoped} />} />
     <Route path="projects/:projectId/activity" element={<ActivityPage client={scoped} />} />

@@ -63,10 +63,15 @@ public sealed class WorkspaceReadsController(IWorkspaceReads reads) : Controller
         return Ok(await reads.TaskAsync(Scope(workspaceId), Id(taskId), token));
     }
     [HttpGet("{workspaceId}/projects/{projectId}/tasks"), ProducesResponseType<TaskPage>(200)]
-    public async Task<IActionResult> Tasks(string workspaceId, string projectId, [FromQuery] TaskListQuery query, CancellationToken token)
+    public async Task<IActionResult> Tasks(string workspaceId, string projectId, [FromQuery] TaskListQuery query, [FromQuery] string? labelId, CancellationToken token)
     {
-        Query("page", "pageSize", "search", "status", "priority", "assigneeId", "sortBy", "sortDirection");
-        TaskState? status = null; TaskPriority? priority = null; long? assignee = null;
+        Query("page", "pageSize", "search", "status", "priority", "assigneeId", "labelId", "sortBy", "sortDirection");
+        TaskState? status = null; TaskPriority? priority = null; long? assignee = null; long? label = null;
+        if (Request.Query.ContainsKey("labelId"))
+        {
+            if (WorkspaceReadFilter.TryId(labelId, out var chosen)) label = chosen;
+            else ModelState.AddModelError("labelId", "Supply a positive decimal ID or omit this filter.");
+        }
         if (Request.Query.ContainsKey("status"))
         {
             if (Enum.TryParse<TaskState>(query.Status, false, out var state) && Enum.IsDefined(state) && state.ToString() == query.Status) status = state;
@@ -83,7 +88,7 @@ public sealed class WorkspaceReadsController(IWorkspaceReads reads) : Controller
             else ModelState.AddModelError("assigneeId", "Supply a positive decimal ID or omit this filter.");
         }
         if (!ModelState.IsValid) return ValidationProblem(ModelState);
-        return Ok(await reads.TasksAsync(Scope(workspaceId), Id(projectId), new(query.Page, query.PageSize, query.Search, status, priority, assignee, query.SortBy, query.SortDirection), token));
+        return Ok(await reads.TasksAsync(Scope(workspaceId), Id(projectId), new(query.Page, query.PageSize, query.Search, status, priority, assignee, query.SortBy, query.SortDirection, label), token));
     }
     [HttpGet("{workspaceId}/projects/{projectId}/board"), ProducesResponseType<TaskBoardDto>(200)]
     public async Task<IActionResult> Board(string workspaceId, string projectId, [FromQuery] TaskBoardQuery query, CancellationToken token)

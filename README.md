@@ -2,6 +2,16 @@
 
 Private projects, membership, tasks, dashboard progress, activity history and profiles. Follow this checklist in order to run the application manually on Windows. Commands use PowerShell and the existing D:\TaskFlow workspace.
 
+## What is new (20 December 2026)
+
+- One sidebar for everything, light and dark themes, search with **Ctrl+K**, and **Add task** on every company page. See the [design system](docs/design-system.md).
+- [Labels, checklists, subtasks, blockers, milestones, calendar and repeats](docs/saas/planning.md), [task files](docs/saas/attachments.md), [plans, export and closure](docs/saas/plans-export-closure.md), and [API keys and webhooks](docs/saas/api-keys-and-webhooks.md).
+- **Two new migrations** (twenty in total). Back up first, then apply them as in step 5 below.
+- The simplest start with everything on: `./scripts/Start-Local.ps1 -EnableSaasPreview`.
+- Want sample data? Use the [demo company command](docs/saas/plans-export-closure.md#demo-company).
+
+Payments, single sign-on, cloud file storage, a live virus scanner and public hosting are not connected.
+
 ## Local company 404 fix and SaaS-034 update
 
 - [ ] Stop the running API and Vite in their terminals with **Ctrl+C**. Keep the database running.
@@ -30,6 +40,10 @@ dotnet run --project TaskFlow-BE/TaskFlow.Api --configuration Release --no-build
 Set-Location D:\TaskFlow\TaskFlow-FE
 $env:VITE_WORKSPACES_ENABLED = 'true'
 $env:VITE_WORKSPACE_LIFECYCLE_ENABLED = 'true'
+$env:VITE_PLANNING_ENABLED = 'true'
+$env:VITE_ATTACHMENTS_ENABLED = 'true'
+$env:VITE_PLATFORM_ENABLED = 'true'
+$env:VITE_INTEGRATIONS_ENABLED = 'true'
 npm.cmd ci
 npm.cmd run dev -- --host localhost --port 5173 --strictPort
 ```

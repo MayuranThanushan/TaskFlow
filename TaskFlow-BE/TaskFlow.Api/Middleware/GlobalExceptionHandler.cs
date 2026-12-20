@@ -20,6 +20,12 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
             problem.Title = "Pilot capacity reached. Contact your company owner or operations team.";
             await ProblemResponses.WriteAsync(context, problem); return true;
         }
+        if (exception is TaskFlow.Application.Features.Platform.CompanyReadOnlyException)
+        {
+            var problem = ProblemResponses.Create(context, 409); problem.Extensions["code"] = "company.read_only";
+            problem.Title = "This company is read-only. An owner can see why under Plan and data.";
+            await ProblemResponses.WriteAsync(context, problem); return true;
+        }
         if (exception is ResourceVersionException || exception is Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
         {
             var conflict = exception as ResourceVersionException;

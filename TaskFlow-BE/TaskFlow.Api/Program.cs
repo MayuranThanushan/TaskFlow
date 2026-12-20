@@ -50,11 +50,19 @@ builder.Services.AddApiFoundation();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddSessionAuthentication(builder.Configuration, builder.Environment);
 
-if (workspaceMigration) builder.Logging.ClearProviders();
+var operatorCommand = TaskFlow.Api.Operations.OperatorCommand.IsRequested(args);
+if (workspaceMigration || operatorCommand) builder.Logging.ClearProviders();
 var app = builder.Build();
 if (!workspaceMigration && app.Configuration.GetValue<bool>("Mfa:RequireForCompanyAdministrators")
     && !new[] { "WorkspaceReads:Enabled", "WorkspaceWrites:Enabled", "WorkspaceLifecycle:Enabled" }.All(k => app.Configuration.GetValue<bool>(k)))
     throw new InvalidOperationException("MFA administrator enforcement requires WorkspaceReads, WorkspaceWrites and WorkspaceLifecycle enabled; legacy company writes must be closed.");
+if (operatorCommand)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    Environment.ExitCode = await TaskFlow.Api.Operations.OperatorCommand.ExecuteAsync(args, scope.ServiceProvider, app.Environment, Console.Out);
+    await app.DisposeAsync();
+    return;
+}
 if (workspaceMigration)
 {
     // Offline process only: no web listener, hosted exporters or request-serving application.

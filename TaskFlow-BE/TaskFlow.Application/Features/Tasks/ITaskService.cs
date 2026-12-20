@@ -14,7 +14,7 @@ public sealed record TaskPatch(FieldChange<string?> Title = default, FieldChange
     FieldChange<TaskPriority> Priority = default, FieldChange<long?> AssigneeId = default, FieldChange<DateTime?> DueDateUtc = default);
 public sealed record TaskStatusDto(string Id, string Status, DateTime UpdatedAtUtc, string Version = "1");
 public sealed record TaskListOptions(int Page = 1, int PageSize = 20, string? Search = null, TaskState? Status = null,
-    TaskPriority? Priority = null, long? AssigneeId = null, string SortBy = "createdAtUtc", string SortDirection = "desc");
+    TaskPriority? Priority = null, long? AssigneeId = null, string SortBy = "createdAtUtc", string SortDirection = "desc", long? LabelId = null);
 public sealed class TaskValidationException(string field, string message) : Exception(message) { public string Field { get; } = field; }
 public interface ITaskService
 {

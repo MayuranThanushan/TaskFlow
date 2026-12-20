@@ -13,6 +13,8 @@ public sealed class AntiforgeryProblemFilter(IAntiforgery antiforgery) : IAsyncA
     {
         var method = context.HttpContext.Request.Method;
         if (HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method) || HttpMethods.IsTrace(method)) return;
+        // CSRF abuses ambient cookies. A request authenticated only by an explicit key header carries none.
+        if (TaskFlow.Api.Extensions.ApiKeyAuthenticationHandler.IsKey(context.HttpContext.User)) return;
         try { await antiforgery.ValidateRequestAsync(context.HttpContext); }
         catch (AntiforgeryValidationException)
         {

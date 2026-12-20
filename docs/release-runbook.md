@@ -72,3 +72,5 @@ Current implementation, release boundaries and rollout gates: [documentation ind
 [Saved views and persisted defaults](saas/saved-views.md) adds personal/company visibility, authorized share links, captured revisions and unavailable-default recovery. Apply migration eighteen (SavedViews) before this binary; current API is 76 paths / 102 operations. Development company gates and Vite defaults now match, fixing disabled-gate workspace 404s after restart. Production remains explicitly configured. See the current documentation index for evidence and rollout gates.
 
 For SaaS-034, apply migration eighteen and review runtime grants before deploying the new binary to a hosted target. Keep the currently healthy hosted revision until that prerequisite is verified. Local disposable-schema tests do not apply hosted migrations.
+
+Update, 20 December 2026: the current binary needs **twenty migrations**; nineteen (Planning) and twenty (Platform) are additive. Earlier counts on this page describe earlier releases. See the [documentation index](documentation-index.md).

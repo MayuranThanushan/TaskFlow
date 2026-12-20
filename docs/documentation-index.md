@@ -1,6 +1,6 @@
 # TaskFlow documentation index
 
-Reviewed for SaaS-034 on 16 November 2026. This index is the current entry point for every Markdown guide below. Original MVP plans, ADRs and numbered release records retain their release-time counts and follow-ups; they are evidence and design history, not a claim that the latest implementation still has those gaps.
+Reviewed for SaaS-047 on 20 December 2026. This index is the current entry point for every Markdown guide below. Original MVP plans, ADRs and numbered release records retain their release-time counts and follow-ups; they are evidence and design history, not a claim that the latest implementation still has those gaps.
 
 ## Current implementation and next work
 
@@ -9,10 +9,16 @@ Reviewed for SaaS-034 on 16 November 2026. This index is the current entry point
 - SaaS-031: [rank and atomic move/reorder API](saas/board-moves.md), captured task/neighbor revisions, atomic audit/outbox and bounded 500-card rebalance. Canonical columns now default to rank/asc; release-time API inventory was 72 paths / 94 operations.
 - SaaS-032: [responsive accessible project board](saas/board-ui.md), lazy-loaded columns, independent paging, keyboard/click/drag confirmation, optimistic rollback and explicit conflict/focus recovery.
 - SaaS-033: [My work, due/overdue queues and authorized search](saas/my-work.md), company-scoped compact summaries and URL-backed filters. Release-time inventory: 73 paths / 95 operations.
-- SaaS-034: [saved views and persisted defaults](saas/saved-views.md), personal/company visibility, authorized share links and versioned preferences. Current inventory: 76 paths / 102 operations. Local company defaults also repair the disabled-gate 404.
-- Next: SaaS-035 board scale, conflicts, accessibility and adoption verification.
-- The database currently requires eighteen migrations through SavedViews. Follow [deployment repair](deployment-repair.md) for schema mismatch/system-schema errors; never use sys as the application database or publish database/email secrets.
-- Local verification is recorded in [SaaS-034 evidence](evidence/saas034-saved-views.json). Hosted CI, selected-host capacity, customer acceptance and commercial readiness must be assessed independently. No paid resource, real email activation or automatic migration is added by SaaS-034.
+- SaaS-034: [saved views and persisted defaults](saas/saved-views.md), personal/company visibility, authorized share links and versioned preferences. Release-time inventory: 76 paths / 102 operations. Local company defaults also repair the disabled-gate 404.
+- SaaS-035..038: [labels, checklists, links, milestones, calendar, repeats and board guidance](saas/planning.md).
+- SaaS-039..041: [private task files](saas/attachments.md). Local storage works; a cloud store and a live virus scanner are not connected.
+- SaaS-042, 044..046 (local parts): [plans, export, closure and operator support](saas/plans-export-closure.md). No payments.
+- SaaS-047: [API keys and signed webhooks](saas/api-keys-and-webhooks.md).
+- Redesign: [design system](design-system.md) with one navigation, light and dark themes, Ctrl+K search and quick add. Case study images and text: [Behance package](behance/README.md).
+- Current inventory: 102 paths / 136 operations and twenty migrations. Evidence: [SaaS-035..047](evidence/saas035-047.json).
+- Not started: SaaS-043 billing (needs a provider), SaaS-048..051 SSO, SCIM, residency and independent review (need customers or auditors). Hosted checks are still open.
+- The database currently requires twenty migrations through Platform. Follow [deployment repair](deployment-repair.md) for schema mismatch/system-schema errors; never use sys as the application database or publish database/email secrets.
+- Earlier local verification is recorded in [SaaS-034 evidence](evidence/saas034-saved-views.json). Hosted CI, selected-host capacity, customer acceptance and commercial readiness must be assessed independently. No paid resource, real email activation or automatic migration is added by SaaS-034.
 
 ## Common workflows
 
@@ -110,3 +116,9 @@ All listed guides were checked for release/navigation context. Current workflow/
 | [SaaS-032: accessible project board UI](saas/board-ui.md) | Current board navigation, movement, accessibility and recovery guide |
 | [My work and authorized search](saas/my-work.md) | Current workflow and API reference |
 | [Saved views and persisted preferences](saas/saved-views.md) | Current API, visibility, defaults and local 404 repair |
+| [Planning: labels, checklists, links, milestones, calendar, repeats](saas/planning.md) | Current rules and settings |
+| [Private task files](saas/attachments.md) | Current rules, settings and hosting gates |
+| [Plans, export, closure and operator commands](saas/plans-export-closure.md) | Current rules and operator reference |
+| [API keys and signed webhooks](saas/api-keys-and-webhooks.md) | Integration reference |
+| [Design system](design-system.md) | Current UI rules |
+| [Behance package](behance/README.md) | Case study copy and upload order |

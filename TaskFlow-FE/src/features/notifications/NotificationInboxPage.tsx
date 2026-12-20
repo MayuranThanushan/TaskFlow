@@ -1,3 +1,5 @@
+import { shortDateTime } from '../../components/dates'
+import { Icon } from '../../components/Workspace'
 import { LazyPanelBoundary } from '../../components/LazyPanelBoundary'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -13,13 +15,13 @@ const GroupedInbox = lazy(() => import('./GroupedInbox').then(module => ({ defau
 type Page = components['schemas']['NotificationPage']
 type Count = components['schemas']['NotificationCountDto']
 type Preferences = components['schemas']['NotificationPreferencesDto']
-const date = (value: string) => new Date(value).toLocaleString()
+const date = (value: string) => shortDateTime(value)
 function denied(failure: unknown) { const e = asApiError(failure); return [403, 404].includes(e.status ?? 0) && e.code !== 'mfa.administration_required' }
 
 export function NotificationNavLink({ client, workspaceId, revision }: { client: ApiClient; workspaceId: string; revision: number }) {
   const { result } = useApiResource<Count>(client, '/notifications/unread-count', revision)
   const count = result.status === 'ready' ? result.data.unreadCount : undefined
-  return <NavLink to={'/companies/' + workspaceId + '/notifications'} aria-label={count ? `Inbox, ${count} unread` : 'Inbox'}>Inbox{count ? <span className="inbox-nav-count" aria-hidden="true">{count > 99 ? '99+' : count}</span> : null}</NavLink>
+  return <NavLink to={'/companies/' + workspaceId + '/notifications'} aria-label={count ? `Inbox, ${count} unread` : 'Inbox'}><Icon name="inbox" />Inbox{count ? <span className="inbox-nav-count" aria-hidden="true">{count > 99 ? '99+' : count}</span> : null}</NavLink>
 }
 
 export function NotificationInboxPage({ client, onChanged }: { client: ApiClient; onChanged: () => void }) {

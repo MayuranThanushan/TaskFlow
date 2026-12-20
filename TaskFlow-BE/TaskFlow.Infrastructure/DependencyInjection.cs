@@ -19,6 +19,17 @@ public static class DependencyInjection
         services.AddScoped<TaskFlow.Application.Features.Notifications.ITaskWatchers, TaskFlow.Infrastructure.Notifications.TaskWatchers>();
         services.AddScoped<TaskFlow.Application.Features.Comments.ITaskComments, TaskFlow.Infrastructure.Projects.TaskComments>();
         services.AddScoped<TaskFlow.Application.Features.Notifications.IUserNotifications, TaskFlow.Infrastructure.Notifications.UserNotifications>();
+        services.AddScoped<TaskFlow.Infrastructure.Workspaces.ProjectScope>();
+        services.AddSingleton<TaskFlow.Infrastructure.Platform.IFileStore, TaskFlow.Infrastructure.Platform.LocalFileStore>();
+        services.AddSingleton<TaskFlow.Infrastructure.Platform.IFileScanner, TaskFlow.Infrastructure.Platform.ClamAvScanner>();
+        services.AddSingleton<TaskFlow.Infrastructure.Platform.IWebhookTransport, TaskFlow.Infrastructure.Platform.WebhookTransport>();
+        services.AddScoped<TaskFlow.Application.Features.Platform.IAttachments, TaskFlow.Infrastructure.Platform.Attachments>();
+        services.AddScoped<TaskFlow.Infrastructure.Platform.AttachmentSweeper>();
+        services.AddScoped<TaskFlow.Infrastructure.Platform.WebhookPump>();
+        services.AddScoped<TaskFlow.Infrastructure.Platform.CompanyOperations>();
+        services.AddScoped<TaskFlow.Application.Features.Platform.IWorkspacePlatform, TaskFlow.Infrastructure.Workspaces.WorkspaceLifecycle>();
+        services.AddScoped<TaskFlow.Application.Features.Planning.IPlanning, TaskFlow.Infrastructure.Planning.PlanningService>();
+        services.AddScoped<TaskFlow.Infrastructure.Planning.RecurrenceGenerator>();
         services.AddDbContext<TaskFlowDbContext>(options =>
         {
             var connection = configuration.GetConnectionString("TaskFlow");

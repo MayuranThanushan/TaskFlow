@@ -124,3 +124,32 @@ GRANT UPDATE (State, Outcome, CompletedAtUtc, AvailableAtUtc) ON taskflow.Watche
 
 -- SaaS-031 BoardRank: existing runtime Tasks INSERT/UPDATE grants cover rank writes.
 -- Apply migration seventeen with the migration identity; no worker DDL/rank-write grant is added.
+
+-- SaaS-036..038 planning. Removable planning rows need DELETE; tasks and history do not.
+GRANT SELECT, INSERT, UPDATE, DELETE ON taskflow.TaskLabels TO 'taskflow'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON taskflow.TaskLabelLinks TO 'taskflow'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON taskflow.ChecklistItems TO 'taskflow'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON taskflow.TaskLinks TO 'taskflow'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON taskflow.Milestones TO 'taskflow'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON taskflow.TaskMilestones TO 'taskflow'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON taskflow.RecurrenceRules TO 'taskflow'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON taskflow.RecurrenceInstances TO 'taskflow'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON taskflow.ProjectPlanSettings TO 'taskflow'@'%';
+
+-- SaaS-039..041 attachments: metadata only, never deleted by the runtime.
+GRANT SELECT, INSERT ON taskflow.Attachments TO 'taskflow'@'%';
+GRANT UPDATE (State, FileName, DeletedAtUtc, PurgedAtUtc, Version) ON taskflow.Attachments TO 'taskflow'@'%';
+
+-- SaaS-042, 044..046: the runtime reads plans and operator history but can never change its own plan.
+GRANT SELECT ON taskflow.WorkspacePlans TO 'taskflow'@'%';
+GRANT SELECT ON taskflow.OperatorActions TO 'taskflow'@'%';
+GRANT SELECT, INSERT, DELETE ON taskflow.WorkspaceClosures TO 'taskflow'@'%';
+-- Run --operator commands with the migration identity, or provision a separate private operator account.
+
+-- SaaS-047 integrations: hashes and protected secrets only.
+GRANT SELECT, INSERT ON taskflow.ApiKeys TO 'taskflow'@'%';
+GRANT UPDATE (LastUsedAtUtc, RevokedAtUtc) ON taskflow.ApiKeys TO 'taskflow'@'%';
+GRANT SELECT, INSERT, UPDATE ON taskflow.Webhooks TO 'taskflow'@'%';
+GRANT SELECT, INSERT, UPDATE ON taskflow.WebhookDeliveries TO 'taskflow'@'%';
+-- Webhook delivery in the API process reads event identifiers; events never contain text.
+GRANT SELECT (Id, MessageId, WorkspaceId, ActorUserId, ProjectId, TaskId, SchemaVersion, Kind, CorrelationId, CreatedAtUtc) ON taskflow.OutboxEvents TO 'taskflow'@'%';

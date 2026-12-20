@@ -113,6 +113,7 @@ public sealed partial class WorkspaceReads(TaskFlowDbContext database, TimeProvi
         if (options.Status is { } status) query = query.Where(t => t.Status == status);
         if (options.Priority is { } priority) query = query.Where(t => t.Priority == priority);
         if (options.AssigneeId is { } assignee) query = query.Where(t => t.AssigneeId == assignee);
+        if (options.LabelId is { } label) query = query.Where(t => database.TaskLabelLinks.Any(l => l.WorkspaceId == t.WorkspaceId && l.TaskId == t.Id && l.LabelId == label));
         return query;
     }
     public Task<TaskBoardDto> BoardAsync(WorkspaceReadContext context, long projectId, TaskBoardFilters filters, CancellationToken token = default) => Read(context, async () =>

@@ -1,3 +1,4 @@
+import { Avatar, Manage } from '../../components/Person'
 import { Link } from 'react-router-dom'
 import { useCompany } from './company-context'
 import { useState } from 'react'
@@ -16,13 +17,15 @@ export function CompanyTeamPage({ client, company, refreshCompany }: { client: A
   const navigate = useNavigate()
   const [target, setTarget] = useState('')
   const { invitationsEnabled } = useCompany()
-  return <section className="projects-page"><div className="page-heading"><div><p className="eyebrow">{company.name}</p><h1>Company team</h1><p className="muted">Company membership does not grant access to private projects.</p></div></div>
-    {invitationsEnabled && (company.role === 'Owner' || company.role === 'Admin') && <p><Link className="button primary" to={'/companies/' + company.id + '/invitations'}>Manage invitations</Link></p>}
+  return <section className="projects-page"><div className="page-heading"><div><h1>Company team</h1><p className="muted">Company membership does not grant access to private projects.</p></div>
+    {invitationsEnabled && (company.role === 'Owner' || company.role === 'Admin') && <Link className="button subtle" to={'/companies/' + company.id + '/invitations'}>Manage invitations</Link>}</div>
     {company.role === 'Guest' ? <p>As a Guest, you can see collaborators inside projects shared with you.</p> : <TeamDirectory client={client} company={company} refresh={refreshCompany} />}
+    <Manage label={company.role === 'Owner' ? 'Transfer ownership or leave' : 'Leave this company'}>
     {company.role === 'Owner' && <GovernanceAction client={client} path="/ownership" method="post" title="Transfer company ownership" data={{ userId: target }} passwordRequired description="The selected active non-Guest member becomes Owner. You become Admin and keep ownership of your private projects until you transfer them separately." onSuccess={refreshCompany}>
       <label>New company owner ID<input inputMode="numeric" pattern="[1-9][0-9]*" maxLength={19} required value={target} onChange={e => setTarget(e.target.value)} /></label>
     </GovernanceAction>}
     <GovernanceAction client={client} path="/leave" method="post" title="Leave company" data={{}} passwordRequired={company.role === 'Owner'} description="You will lose access to this company. Active assignments will be cleared and project grants revoked. Transfer active projects you own first. The last active Owner cannot leave." onSuccess={() => void navigate('/companies', { replace: true })} />
+    </Manage>
     <p className="field-hint">Your account ID: {session.user?.id}. Invitations and recovery of projects owned by a suspended member are separate workflows.</p>
   </section>
 }
@@ -32,8 +35,8 @@ function TeamDirectory({ client, company, refresh }: { client: ApiClient; compan
   const { result, retry } = useApiResource<components['schemas']['WorkspaceMemberPage']>(client, '/members?page=' + encodeURIComponent(page))
   const { session } = useAuth()
   return <>{result.status === 'loading' ? <p role="status">Loading company members...</p> : result.status === 'error' ? <RetryError message={result.error.message} retry={retry} /> : <>
-    <ul className="member-list">{result.data.items.map(member => <li className="governance-member" key={member.userId}><div><strong>{member.displayName}</strong><span>{member.role} · {member.state} · ID {member.userId}</span></div>
-      {(company.role === 'Owner' || company.role === 'Admin' && (member.role === 'Member' || member.role === 'Guest')) && member.role !== null && member.state !== null && member.userId !== session.user?.id && member.state !== 'Removed' && <MemberControls key={[member.role, member.state].join(':')} client={client} member={member} owner={company.role === 'Owner'} refresh={() => { retry(); refresh() }} />}
+    <ul className="member-list">{result.data.items.map(member => <li className="governance-member" key={member.userId}><Avatar name={member.displayName} /><div><strong>{member.displayName}</strong><span>{member.role} · {member.state} · ID {member.userId}</span></div>
+      {(company.role === 'Owner' || company.role === 'Admin' && (member.role === 'Member' || member.role === 'Guest')) && member.role !== null && member.state !== null && member.userId !== session.user?.id && member.state !== 'Removed' && <Manage key={[member.role, member.state].join(':')} about={member.displayName}><MemberControls client={client} member={member} owner={company.role === 'Owner'} refresh={() => { retry(); refresh() }} /></Manage>}
     </li>)}</ul><Pagination label="Company member pages" page={result.data.page} totalPages={result.data.totalPages} onPage={p => setParams({ page: String(p) })} />
   </>}</>
 }

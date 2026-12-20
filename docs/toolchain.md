@@ -1,23 +1,23 @@
 # Toolchain baseline
 
-Initial selection: 18 October 2026; refreshed 26 October 2026 after merged dependency updates. Step 02 completed for dependency selection, pinning and package compatibility. Step 05 subsequently verified the initial migration on portable MySQL 8.4.11; see [database setup](database-setup.md).
+Initial selection: 18 October 2026; refreshed 26 October and 20 December 2026. Step 02 completed for dependency selection, pinning and package compatibility. Step 05 subsequently verified the initial migration on portable MySQL 8.4.11; see [database setup](database-setup.md).
 
 | Component | Selected version | Source of truth |
 | --- | --- | --- |
 | .NET SDK | 10.0.400, latest compatible SDK patch allowed | global.json |
 | Target framework | net10.0 | Backend project files |
-| ASP.NET Core runtime baseline / OpenAPI package | 10.0.11 / 10.0.14 | Installed runtime / Api project |
-| EF Core and Relational | 10.0.11 | Infrastructure reference and NuGet locks |
-| Identity EF persistence | 10.0.11 | Infrastructure project |
-| ASP.NET HTTP test host | 10.0.11 | Tests project and NuGet lock |
-| EF Design and dotnet-ef | 10.0.11 | Api project / .config/dotnet-tools.json |
+| ASP.NET Core runtime baseline / OpenAPI package | 10.0.11 / 10.0.16 | Installed runtime / Api project |
+| EF Core and Relational | 10.0.16 | Infrastructure reference and NuGet locks |
+| Identity EF persistence | 10.0.16 | Infrastructure project |
+| ASP.NET HTTP test host | 10.0.16 | Tests project and NuGet lock |
+| EF Design / dotnet-ef | 10.0.11 / 10.0.16 | Api project / .config/dotnet-tools.json |
 | MySql.EntityFrameworkCore | 10.0.9 | Infrastructure project |
 | MySql.Data | 26.7.0 | NuGet transitive lock |
 | MySQL server target | 8.4.11 | compose.yaml; portable server verified in step 05 |
 | Node / npm baseline | 22.23.4 / 11.3.0 | .nvmrc / packageManager |
 | React / React DOM | 19.3.1 | package.json and package-lock.json |
-| React Router / Axios | 7.18.4 / 1.20.0 | package.json |
-| TypeScript / Vite | 6.0.3 / 8.3.4 | package.json |
+| React Router / Axios | 7.18.8 / 1.21.0 | package.json |
+| TypeScript / Vite | 6.0.3 / 8.4.4 | package.json |
 | Vitest / jsdom | 5.0.5 / 30.1.3 | package.json |
 
 All other direct frontend packages are exact pinned in package.json; transitive versions are locked. Backend transitive versions/hashes are locked per project. Preserve all five NuGet lockfiles. See [decision 0004](decisions/0004-runtime-and-database-provider.md) for provider rationale and primary sources.

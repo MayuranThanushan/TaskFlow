@@ -138,6 +138,66 @@
       ]
     },
     {
+      "operationId": "Attachments_Delete",
+      "method": "DELETE",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/attachments/{attachmentId}",
+      "controls": [
+        "Default-off Attachments gate; task visibility before binding and transactional reauthorization",
+        "Random storage keys outside the web root; allowlisted type, content match, 10 MB and per-company storage limits",
+        "Unscanned files stay quarantined outside Development; infected files are refused or rejected",
+        "Forced download with a sandboxing content policy; uploader or project owner deletes",
+        "Bytes purge only after the company retention period and never under legal hold"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
+      "operationId": "Attachments_Download",
+      "method": "GET",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/attachments/{attachmentId}/content",
+      "controls": [
+        "Default-off Attachments gate; task visibility before binding and transactional reauthorization",
+        "Random storage keys outside the web root; allowlisted type, content match, 10 MB and per-company storage limits",
+        "Unscanned files stay quarantined outside Development; infected files are refused or rejected",
+        "Forced download with a sandboxing content policy; uploader or project owner deletes",
+        "Bytes purge only after the company retention period and never under legal hold"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
+      "operationId": "Attachments_List",
+      "method": "GET",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/attachments",
+      "controls": [
+        "Default-off Attachments gate; task visibility before binding and transactional reauthorization",
+        "Random storage keys outside the web root; allowlisted type, content match, 10 MB and per-company storage limits",
+        "Unscanned files stay quarantined outside Development; infected files are refused or rejected",
+        "Forced download with a sandboxing content policy; uploader or project owner deletes",
+        "Bytes purge only after the company retention period and never under legal hold"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
+      "operationId": "Attachments_Upload",
+      "method": "POST",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/attachments",
+      "controls": [
+        "Default-off Attachments gate; task visibility before binding and transactional reauthorization",
+        "Random storage keys outside the web root; allowlisted type, content match, 10 MB and per-company storage limits",
+        "Unscanned files stay quarantined outside Development; infected files are refused or rejected",
+        "Forced download with a sandboxing content policy; uploader or project owner deletes",
+        "Bytes purge only after the company retention period and never under legal hold"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
       "operationId": "Auth_Login",
       "method": "POST",
       "path": "/api/v1/auth/login",
@@ -292,6 +352,62 @@
       ]
     },
     {
+      "operationId": "CompanyPlan_CancelClosure",
+      "method": "DELETE",
+      "path": "/api/v2/workspaces/{workspaceId}/closure",
+      "controls": [
+        "Default-off Platform gate; active company Owner/Admin only",
+        "Plan state changes are operator-only and visible to the customer",
+        "Read-only state enforced at the transactional outbox checkpoint; safety actions remain available",
+        "Owner-only export and closure with password proof; inaccessible private projects omitted and counted"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
+      "operationId": "CompanyPlan_Export",
+      "method": "POST",
+      "path": "/api/v2/workspaces/{workspaceId}/export",
+      "controls": [
+        "Default-off Platform gate; active company Owner/Admin only",
+        "Plan state changes are operator-only and visible to the customer",
+        "Read-only state enforced at the transactional outbox checkpoint; safety actions remain available",
+        "Owner-only export and closure with password proof; inaccessible private projects omitted and counted"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
+      "operationId": "CompanyPlan_Plan",
+      "method": "GET",
+      "path": "/api/v2/workspaces/{workspaceId}/plan",
+      "controls": [
+        "Default-off Platform gate; active company Owner/Admin only",
+        "Plan state changes are operator-only and visible to the customer",
+        "Read-only state enforced at the transactional outbox checkpoint; safety actions remain available",
+        "Owner-only export and closure with password proof; inaccessible private projects omitted and counted"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
+      "operationId": "CompanyPlan_RequestClosure",
+      "method": "POST",
+      "path": "/api/v2/workspaces/{workspaceId}/closure",
+      "controls": [
+        "Default-off Platform gate; active company Owner/Admin only",
+        "Plan state changes are operator-only and visible to the customer",
+        "Read-only state enforced at the transactional outbox checkpoint; safety actions remain available",
+        "Owner-only export and closure with password proof; inaccessible private projects omitted and counted"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
       "operationId": "Csrf_Token",
       "method": "GET",
       "path": "/api/v1/auth/csrf",
@@ -339,6 +455,96 @@
       ],
       "evidenceSources": [
         "TaskFlow-BE/TaskFlow.Tests/OpenApiContractTests.cs"
+      ]
+    },
+    {
+      "operationId": "Integrations_CreateKey",
+      "method": "POST",
+      "path": "/api/v2/workspaces/{workspaceId}/api-keys",
+      "controls": [
+        "Default-off Integrations gate; active company Owner/Admin only, password proof on creation",
+        "Key secrets stored only as SHA-256 hashes; webhook secrets encrypted; both returned once",
+        "Keys bound to one company, creator's current access, expiry and deny-by-default route list",
+        "Webhook destinations must be public HTTPS; checked address is the connected address; no redirects",
+        "Webhook payloads contain identifiers only and follow the creator's project access"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
+      "operationId": "Integrations_CreateWebhook",
+      "method": "POST",
+      "path": "/api/v2/workspaces/{workspaceId}/webhooks",
+      "controls": [
+        "Default-off Integrations gate; active company Owner/Admin only, password proof on creation",
+        "Key secrets stored only as SHA-256 hashes; webhook secrets encrypted; both returned once",
+        "Keys bound to one company, creator's current access, expiry and deny-by-default route list",
+        "Webhook destinations must be public HTTPS; checked address is the connected address; no redirects",
+        "Webhook payloads contain identifiers only and follow the creator's project access"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
+      "operationId": "Integrations_DeleteWebhook",
+      "method": "DELETE",
+      "path": "/api/v2/workspaces/{workspaceId}/webhooks/{webhookId}",
+      "controls": [
+        "Default-off Integrations gate; active company Owner/Admin only, password proof on creation",
+        "Key secrets stored only as SHA-256 hashes; webhook secrets encrypted; both returned once",
+        "Keys bound to one company, creator's current access, expiry and deny-by-default route list",
+        "Webhook destinations must be public HTTPS; checked address is the connected address; no redirects",
+        "Webhook payloads contain identifiers only and follow the creator's project access"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
+      "operationId": "Integrations_Keys",
+      "method": "GET",
+      "path": "/api/v2/workspaces/{workspaceId}/api-keys",
+      "controls": [
+        "Default-off Integrations gate; active company Owner/Admin only, password proof on creation",
+        "Key secrets stored only as SHA-256 hashes; webhook secrets encrypted; both returned once",
+        "Keys bound to one company, creator's current access, expiry and deny-by-default route list",
+        "Webhook destinations must be public HTTPS; checked address is the connected address; no redirects",
+        "Webhook payloads contain identifiers only and follow the creator's project access"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
+      "operationId": "Integrations_RevokeKey",
+      "method": "DELETE",
+      "path": "/api/v2/workspaces/{workspaceId}/api-keys/{keyId}",
+      "controls": [
+        "Default-off Integrations gate; active company Owner/Admin only, password proof on creation",
+        "Key secrets stored only as SHA-256 hashes; webhook secrets encrypted; both returned once",
+        "Keys bound to one company, creator's current access, expiry and deny-by-default route list",
+        "Webhook destinations must be public HTTPS; checked address is the connected address; no redirects",
+        "Webhook payloads contain identifiers only and follow the creator's project access"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
+      ]
+    },
+    {
+      "operationId": "Integrations_Webhooks",
+      "method": "GET",
+      "path": "/api/v2/workspaces/{workspaceId}/webhooks",
+      "controls": [
+        "Default-off Integrations gate; active company Owner/Admin only, password proof on creation",
+        "Key secrets stored only as SHA-256 hashes; webhook secrets encrypted; both returned once",
+        "Keys bound to one company, creator's current access, expiry and deny-by-default route list",
+        "Webhook destinations must be public HTTPS; checked address is the connected address; no redirects",
+        "Webhook payloads contain identifiers only and follow the creator's project access"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs"
       ]
     },
     {
@@ -646,6 +852,306 @@
         "TaskFlow-FE/src/features/notifications/NotificationInboxPage.test.tsx",
         "docs/saas/notification-inbox.md",
         "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.NotificationScheduling.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_AddChecklistItem",
+      "method": "POST",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/checklist",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_Calendar",
+      "method": "GET",
+      "path": "/api/v2/workspaces/{workspaceId}/projects/{projectId}/calendar",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_CreateLabel",
+      "method": "POST",
+      "path": "/api/v2/workspaces/{workspaceId}/projects/{projectId}/labels",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_CreateMilestone",
+      "method": "POST",
+      "path": "/api/v2/workspaces/{workspaceId}/projects/{projectId}/milestones",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_DeleteChecklistItem",
+      "method": "DELETE",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/checklist/{itemId}",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_DeleteLabel",
+      "method": "DELETE",
+      "path": "/api/v2/workspaces/{workspaceId}/projects/{projectId}/labels/{labelId}",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_DeleteMilestone",
+      "method": "DELETE",
+      "path": "/api/v2/workspaces/{workspaceId}/projects/{projectId}/milestones/{milestoneId}",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_Link",
+      "method": "POST",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/links",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_Plan",
+      "method": "GET",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/plan",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_Project",
+      "method": "GET",
+      "path": "/api/v2/workspaces/{workspaceId}/projects/{projectId}/planning",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_SetLabels",
+      "method": "PUT",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/labels",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_SetMilestone",
+      "method": "PUT",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/milestone",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_SetRecurrence",
+      "method": "PUT",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/recurrence",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_StopRecurrence",
+      "method": "DELETE",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/recurrence",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_Tasks",
+      "method": "GET",
+      "path": "/api/v2/workspaces/{workspaceId}/projects/{projectId}/planning/tasks",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_Unlink",
+      "method": "DELETE",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/links/{linkId}",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_UpdateChecklistItem",
+      "method": "PUT",
+      "path": "/api/v2/workspaces/{workspaceId}/tasks/{taskId}/checklist/{itemId}",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_UpdateLabel",
+      "method": "PUT",
+      "path": "/api/v2/workspaces/{workspaceId}/projects/{projectId}/labels/{labelId}",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_UpdateMilestone",
+      "method": "PUT",
+      "path": "/api/v2/workspaces/{workspaceId}/projects/{projectId}/milestones/{milestoneId}",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
+      ]
+    },
+    {
+      "operationId": "Planning_Wip",
+      "method": "PUT",
+      "path": "/api/v2/workspaces/{workspaceId}/projects/{projectId}/planning/wip",
+      "controls": [
+        "Default-off Planning and workspace lifecycle gates; project/task visibility before binding and transactional reauthorization",
+        "Company row lock serializes permission changes, limits and planning writes",
+        "Composite company/project/task foreign keys reject foreign parents below the application",
+        "Self, cyclic, cross-project and second-parent links rejected with one non-enumerating message",
+        "Expected versions return 409; activity and outbox carry identifiers, never label, checklist or milestone text"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs"
       ]
     },
     {
@@ -1757,6 +2263,61 @@
         "Recipient bound to a new TaskAssigned event in the existing company business/outbox transaction",
         "Active company/project membership; self-action suppression; no historical retargeting or title snapshots",
         "Unique company/recipient/event key and composite parent/recipient references; source failure rolls back notification too"
+      ]
+    },
+    {
+      "entry": "SaaS-038 recurrence worker",
+      "controls": [
+        "Creates the next occurrence inside the normal scoped task transaction with audit and outbox",
+        "Unique rule/occurrence key makes a repeated run a no-op; paused when access or quota no longer allows it"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Planning.cs",
+        "docs/saas/planning.md"
+      ]
+    },
+    {
+      "entry": "SaaS-039 attachment scan and sweep worker",
+      "controls": [
+        "Files stay unavailable until a scan passes; random storage keys under a private root; no client path is ever used",
+        "Removed and abandoned content is deleted after its recorded state changes"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs",
+        "docs/saas/attachments.md"
+      ]
+    },
+    {
+      "entry": "SaaS-047 webhook delivery worker",
+      "controls": [
+        "Identifier-only signed payloads; public https destinations only, re-resolved at send; no redirects",
+        "Bounded retries and automatic pause; secrets encrypted at rest and shown once"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs",
+        "docs/saas/api-keys-and-webhooks.md"
+      ]
+    },
+    {
+      "entry": "SaaS-047 API key authentication",
+      "controls": [
+        "Key acts as its creator and never exceeds that person's current access; company-bound, expiring, revocable, stored hashed",
+        "Read-only keys cannot write; keys cannot reach account or governance routes"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs",
+        "docs/saas/api-keys-and-webhooks.md"
+      ]
+    },
+    {
+      "entry": "SaaS-046 operator command and demo seeder",
+      "controls": [
+        "Offline command on the host only; diagnostics return counts and states, never customer text",
+        "Plan changes and purge need an operator name and reason and are shown to the customer; demo seeding is refused outside Development"
+      ],
+      "evidenceSources": [
+        "TaskFlow-BE/TaskFlow.Tests/ProjectApiTests.Platform.cs",
+        "docs/saas/plans-export-closure.md"
       ]
     }
   ],

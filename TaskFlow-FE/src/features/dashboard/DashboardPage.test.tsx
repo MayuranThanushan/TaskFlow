@@ -37,9 +37,9 @@ describe('Dashboard overview', () => {
   it('protects the overview before requesting any totals', async () => {
     const state = setup(false); expect(await screen.findByRole('heading', { name: 'Sign in to TaskFlow' })).toBeVisible(); expect(state.calls).toBe(0)
   })
-  it('shows live scoped totals and all status counts with the account ID', async () => {
+  it('shows live scoped totals and all status counts', async () => {
     setup(); await screen.findByRole('heading', { name: 'Workspace totals' })
-    expect(value('Projects')).toHaveTextContent('2'); expect(value('Tasks')).toHaveTextContent('7'); expect(value('Assigned to me')).toHaveTextContent('4'); expect(value('Overdue tasks')).toHaveTextContent('1'); expect(value('To Do')).toHaveTextContent('3'); expect(value('In Progress')).toHaveTextContent('2'); expect(value('Completed')).toHaveTextContent('2'); expect(screen.getByText('Your account ID: ' + profile.id)).toBeVisible(); expect(screen.queryByText('Room for your next idea.')).not.toBeInTheDocument()
+    expect(value('Projects')).toHaveTextContent('2'); expect(value('Tasks')).toHaveTextContent('7'); expect(value('Assigned to me')).toHaveTextContent('4'); expect(value('Overdue tasks')).toHaveTextContent('1'); expect(value('To do')).toHaveTextContent('3'); expect(value('In progress')).toHaveTextContent('2'); expect(value('Completed')).toHaveTextContent('2'); expect(screen.queryByText('Room for your next idea.')).not.toBeInTheDocument()
   })
   it('does not show fabricated zero counts while loading and supports an empty workspace', async () => {
     const state = setup(true, empty); let release!: () => void; state.wait = new Promise<void>(resolve => { release = resolve })

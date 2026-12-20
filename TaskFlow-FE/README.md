@@ -39,3 +39,7 @@ Current implementation, release boundaries and rollout gates: [documentation ind
 ## SaaS-034 update
 
 [Saved views and persisted defaults](../docs/saas/saved-views.md) adds personal/company visibility, authorized share links, captured revisions and unavailable-default recovery. Apply migration eighteen (SavedViews) before this binary; current API is 76 paths / 102 operations. Development company gates and Vite defaults now match, fixing disabled-gate workspace 404s after restart. Production remains explicitly configured. See the current documentation index for evidence and rollout gates.
+
+## SaaS-035..047 and redesign
+
+Colours live in src/tokens.css and shared components in src/design.css; read the [design system](../docs/design-system.md) before adding a screen. New screens are in src/features/planning, platform and shell, behind the four VITE_PLANNING, ATTACHMENTS, PLATFORM and INTEGRATIONS flags in .env.example.
