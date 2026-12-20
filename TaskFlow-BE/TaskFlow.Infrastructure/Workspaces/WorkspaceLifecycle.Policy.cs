@@ -19,11 +19,12 @@ public sealed partial class WorkspaceLifecycle
         var workspace = await reads.Workspaces.AsNoTracking().SingleAsync(w => w.Id == context.WorkspaceId, token);
         var projects = reads.Projects.IgnoreQueryFilters().Where(p => p.WorkspaceId == context.WorkspaceId);
         var tasks = reads.Tasks.IgnoreQueryFilters().Where(t => t.WorkspaceId == context.WorkspaceId && t.Project.WorkspaceId == context.WorkspaceId);
+        var limits = (await Platform.PlanCatalogue.ForAsync(reads, context.WorkspaceId, token)).Limits;
         var capacity = new PilotCapacityDto(await projects.CountAsync(p => p.DeletedAtUtc == null, token),
             await tasks.CountAsync(t => t.DeletedAtUtc == null && t.Project.DeletedAtUtc == null, token),
             await reads.WorkspaceMemberships.CountAsync(m => m.WorkspaceId == context.WorkspaceId && m.State == WorkspaceMembershipState.Active, token),
-            await projects.CountAsync(token), await tasks.CountAsync(token), PilotQuotas.Projects, PilotQuotas.Tasks, PilotQuotas.Members,
-            PilotQuotas.ProjectTasks, PilotQuotas.RetainedProjects, PilotQuotas.RetainedTasks,
+            await projects.CountAsync(token), await tasks.CountAsync(token), limits.Projects, limits.Tasks, limits.Members,
+            limits.ProjectTasks, limits.RetainedProjects, limits.RetainedTasks,
             await InvitationPolicy.Reservations(reads, context.WorkspaceId, await InvitationPolicy.Now(reads, token), token));
         await snapshot.CommitAsync(token);
         return new(Id(workspace.PolicyVersion), workspace.AuditRetentionDays, workspace.DeletedContentRetentionDays, workspace.LegalHold,

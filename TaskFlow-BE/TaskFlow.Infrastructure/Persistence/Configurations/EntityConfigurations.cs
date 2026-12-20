@@ -79,7 +79,7 @@ public sealed class ActivityConfiguration : IEntityTypeConfiguration<ActivityLog
     public void Configure(EntityTypeBuilder<ActivityLog> builder)
     {
         builder.ToTable("ActivityLogs", table => table.HasCheckConstraint("CK_ActivityLogs_ActionType",
-            "`ActionType` IN ('ProjectCreated','ProjectUpdated','ProjectDeleted','MemberAdded','MemberRemoved','TaskCreated','TaskUpdated','TaskAssigned','TaskUnassigned','TaskStatusChanged','TaskDeleted','MemberRoleChanged','ProjectOwnershipTransferred','TaskMoved','TaskRankRebalanced')"));
+            "`ActionType` IN ('ProjectCreated','ProjectUpdated','ProjectDeleted','MemberAdded','MemberRemoved','TaskCreated','TaskUpdated','TaskAssigned','TaskUnassigned','TaskStatusChanged','TaskDeleted','MemberRoleChanged','ProjectOwnershipTransferred','TaskMoved','TaskRankRebalanced','TaskPlanChanged','ProjectPlanChanged','AttachmentAdded','AttachmentDeleted')"));
         builder.HasKey(activity => activity.Id);
         builder.HasOne<Workspace>().WithMany().HasForeignKey(activity => activity.WorkspaceId);
         builder.Property(activity => activity.ActionType).HasConversion<string>().HasMaxLength(50);

@@ -69,7 +69,7 @@ describe('audit console', () => {
     await screen.findByText('No audit events match these filters.')
     await user.click(screen.getByRole('button', { name: 'Download audit JSON' }))
     await waitFor(() => expect(calls.some(c => c.url === '/audit/console/exports')).toBe(true))
-    await user.click(screen.getByRole('link', { name: 'Companies' }))
+    await user.click(screen.getByRole('link', { name: /Switch company/ }))
     await screen.findByRole('heading', { name: 'Companies' })
     await act(async () => { release(); await wait })
     expect(calls.some(c => c.url === '/audit/console/exports/download')).toBe(false)

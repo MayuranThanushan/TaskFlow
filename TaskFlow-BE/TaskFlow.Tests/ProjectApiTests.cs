@@ -325,6 +325,7 @@ public sealed partial class ProjectApiTests(MySqlFixture fixture)
         private readonly WebApplicationFactory<Program> factory;
         public List<ApplicationUser> Users { get; } = [];
         public FixedClock Clock { get; } = new();
+        public Dictionary<string, string?> Settings { get; } = []; // Read when the host first starts.
         public ProjectHost(MySqlFixture fixture, params IInterceptor[] interceptors) : this(fixture, false, interceptors) { }
         public ProjectHost(MySqlFixture fixture, bool workspaceReads, params IInterceptor[] interceptors) : this(fixture, workspaceReads, false, interceptors) { }
         public ProjectHost(MySqlFixture fixture, bool workspaceReads, bool workspaceWrites, params IInterceptor[] interceptors) : this(fixture, workspaceReads, workspaceWrites, false, interceptors) { }
@@ -342,7 +343,7 @@ public sealed partial class ProjectApiTests(MySqlFixture fixture)
             factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             {
                 builder.UseEnvironment("Testing");
-                builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:TaskFlow"] = fixture.ConnectionString, ["WorkspaceReads:Enabled"] = workspaceReads.ToString(), ["WorkspaceWrites:Enabled"] = workspaceWrites.ToString(), ["WorkspaceLifecycle:Enabled"] = lifecycle.ToString(), ["Invitations:Enabled"] = invitations.ToString(), ["Notifications:Enabled"] = notifications.ToString(), ["Comments:Enabled"] = comments.ToString(), ["Notifications:WatchersEnabled"] = watchers.ToString() }));
+                builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:TaskFlow"] = fixture.ConnectionString, ["WorkspaceReads:Enabled"] = workspaceReads.ToString(), ["WorkspaceWrites:Enabled"] = workspaceWrites.ToString(), ["WorkspaceLifecycle:Enabled"] = lifecycle.ToString(), ["Invitations:Enabled"] = invitations.ToString(), ["Notifications:Enabled"] = notifications.ToString(), ["Comments:Enabled"] = comments.ToString(), ["Notifications:WatchersEnabled"] = watchers.ToString() }).AddInMemoryCollection(Settings));
                 builder.ConfigureTestServices(services =>
                 {
                     services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
@@ -411,6 +412,8 @@ public sealed partial class ProjectApiTests(MySqlFixture fixture)
             await factory.DisposeAsync(); await using var database = fixture.CreateContext(); var ids = Users.Select(user => user.Id).ToArray();
             var projects = await database.Projects.IgnoreQueryFilters().Where(project => ids.Contains(project.OwnerId)).Select(project => project.Id).ToArrayAsync();
             await using var transaction = await database.Database.BeginTransactionAsync();
+            await database.ViewPreferences.Where(p => ids.Contains(p.UserId)).ExecuteDeleteAsync();
+            await database.SavedViews.Where(v => ids.Contains(v.UserId)).ExecuteDeleteAsync();
             var invites = await database.WorkspaceInvitations.Where(i => ids.Contains(i.InviterUserId)).Select(i => i.Id).ToArrayAsync();
             await database.InvitationTransitions.Where(a => invites.Contains(a.InvitationId)).ExecuteDeleteAsync();
             await database.WorkspaceInvitations.Where(i => invites.Contains(i.Id)).ExecuteDeleteAsync();
@@ -423,11 +426,27 @@ public sealed partial class ProjectApiTests(MySqlFixture fixture)
             await database.TaskComments.Where(c => ids.Contains(c.AuthorId)).ExecuteDeleteAsync();
             await database.NotificationPreferences.Where(p => ids.Contains(p.UserId)).ExecuteDeleteAsync();
             var deliveries = database.OutboxDeliveries.Where(d => events.Contains(d.EventId)).Select(d => d.Id);
+            await database.WebhookDeliveries.Where(x => database.WorkspaceMemberships.Any(m => m.WorkspaceId == x.WorkspaceId && ids.Contains(m.UserId))).ExecuteDeleteAsync();
+            await database.Webhooks.Where(x => database.WorkspaceMemberships.Any(m => m.WorkspaceId == x.WorkspaceId && ids.Contains(m.UserId))).ExecuteDeleteAsync();
             await database.OutboxAttempts.Where(a => deliveries.Contains(a.DeliveryId)).ExecuteDeleteAsync();
             await database.OutboxDeliveries.Where(d => events.Contains(d.EventId)).ExecuteDeleteAsync();
             await database.OutboxEvents.Where(e => ids.Contains(e.ActorUserId)).ExecuteDeleteAsync();
             await database.WorkspaceAuditLogs.Where(a => ids.Contains(a.ActorUserId) || ids.Contains(a.TargetUserId)).ExecuteDeleteAsync();
             await database.ActivityLogs.IgnoreQueryFilters().Where(activity => projects.Contains(activity.ProjectId)).ExecuteDeleteAsync();
+            await database.ApiKeys.Where(x => database.WorkspaceMemberships.Any(m => m.WorkspaceId == x.WorkspaceId && ids.Contains(m.UserId))).ExecuteDeleteAsync();
+            await database.WorkspaceClosures.Where(x => database.WorkspaceMemberships.Any(m => m.WorkspaceId == x.WorkspaceId && ids.Contains(m.UserId))).ExecuteDeleteAsync();
+            await database.WorkspacePlans.Where(x => database.WorkspaceMemberships.Any(m => m.WorkspaceId == x.WorkspaceId && ids.Contains(m.UserId))).ExecuteDeleteAsync();
+            await database.OperatorActions.Where(x => database.WorkspaceMemberships.Any(m => m.WorkspaceId == x.WorkspaceId && ids.Contains(m.UserId))).ExecuteDeleteAsync();
+            await database.Attachments.Where(x => projects.Contains(x.ProjectId)).ExecuteDeleteAsync();
+            await database.RecurrenceInstances.Where(x => projects.Contains(x.ProjectId)).ExecuteDeleteAsync();
+            await database.RecurrenceRules.Where(x => projects.Contains(x.ProjectId)).ExecuteDeleteAsync();
+            await database.TaskLabelLinks.Where(x => projects.Contains(x.ProjectId)).ExecuteDeleteAsync();
+            await database.TaskMilestones.Where(x => projects.Contains(x.ProjectId)).ExecuteDeleteAsync();
+            await database.ChecklistItems.Where(x => projects.Contains(x.ProjectId)).ExecuteDeleteAsync();
+            await database.TaskLinks.Where(x => projects.Contains(x.ProjectId)).ExecuteDeleteAsync();
+            await database.TaskLabels.Where(x => projects.Contains(x.ProjectId)).ExecuteDeleteAsync();
+            await database.Milestones.Where(x => projects.Contains(x.ProjectId)).ExecuteDeleteAsync();
+            await database.ProjectPlanSettings.Where(x => projects.Contains(x.ProjectId)).ExecuteDeleteAsync();
             await database.Tasks.IgnoreQueryFilters().Where(task => projects.Contains(task.ProjectId)).ExecuteDeleteAsync();
             await database.ProjectMembers.IgnoreQueryFilters().Where(member => projects.Contains(member.ProjectId)).ExecuteDeleteAsync();
             await database.Projects.IgnoreQueryFilters().Where(project => projects.Contains(project.Id)).ExecuteDeleteAsync();

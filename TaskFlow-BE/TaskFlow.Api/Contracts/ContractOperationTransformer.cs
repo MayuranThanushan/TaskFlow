@@ -57,7 +57,7 @@ public sealed class ContractOperationTransformer : IOpenApiOperationTransformer
                 else { schema.Pattern = ContractSchemaTransformer.IdPattern; schema.Description = "Positive decimal-string ID within signed BIGINT range."; }
             }
             if (parameter.In != ParameterLocation.Query) continue;
-            concreteParameter.Required = controller == typeof(CommentsController) && action.ActionName == "Candidates" && concreteParameter.Name == "search";
+            concreteParameter.Required = controller == typeof(CommentsController) && action.ActionName == "Candidates" && concreteParameter.Name == "search" || controller == typeof(PlanningController) && action.ActionName == "Calendar";
             var name = char.ToLowerInvariant(parameter.Name![0]) + parameter.Name[1..];
             concreteParameter.Name = name;
             if (name is "page" or "pageSize") schema.Default = JsonValue.Create(name == "page" ? 1 : 20);
@@ -74,6 +74,7 @@ public sealed class ContractOperationTransformer : IOpenApiOperationTransformer
             if (name == "status") ContractSchemaTransformer.SetEnum(schema, ["ToDo", "InProgress", "Done"]);
             if (name == "priority") ContractSchemaTransformer.SetEnum(schema, ["Low", "Medium", "High"]);
             if (name == "assigneeId") { schema.Pattern = ContractSchemaTransformer.IdPattern; schema.Description = "Positive decimal-string ID within signed BIGINT range; omit rather than supplying an empty filter."; }
+            if (name == "labelId") { schema.Pattern = ContractSchemaTransformer.IdPattern; schema.Description = "Positive decimal-string label ID from this project; matches tasks carrying that label."; }
             if (name is "fromUtc" or "toUtc") { schema.Format = "date-time"; schema.Pattern = ContractSchemaTransformer.TimestampPattern; }
         }
         if (controller == typeof(WorkspaceReadsController) && action.ActionName is "Board" or "BoardColumn")
@@ -118,6 +119,23 @@ public sealed class ContractOperationTransformer : IOpenApiOperationTransformer
         {
             failures.Add(404); failures.Add(403); if (write) failures.Add(409);
             operation.Description += " Requires all workspace rollout flags and Comments:Enabled. Task visibility is checked before binding and within each transaction. Plain text only, 1-5000 characters; canonical @[userId] mentions resolve only active current-project collaborators (max 10). Candidate search requires 2-100 name characters and returns at most 10 names/IDs, never email. Comment pages use 20 items and page 1-51. Guests/viewers are read-only; only the author edits, author or project owner deletes. PUT/DELETE body expectedVersion rejects stale changes. Deletion clears the body, preserves tombstone and append-only revision metadata without historical text. Create/edit/delete and metadata-only outbox commit atomically; new non-self mentions notify only currently eligible unmuted recipients when notifications are enabled. Existing mention replay and unchanged edits do not notify again.";
+        }
+        if (controller == typeof(PlanningController))
+        {
+            failures.Add(404); if (write) { failures.Add(403); failures.Add(409); }
+            operation.Description += " Requires all workspace flags and Planning:Enabled (default false). Project or task visibility is checked before binding and again in the transaction. Links stay inside one project: self links, cycles and a second parent are rejected. Subtasks are ordinary tasks, so totals never count work twice. WIP limits are advisory and never block a move. Calendar ranges span at most 62 days. Repeats run with the authority of whoever scheduled them.";
+        }
+        if (controller == typeof(AttachmentsController))
+        {
+            failures.Add(404); if (write) { failures.Add(403); failures.Add(409); } if (action.ActionName == "Upload") failures.Add(413);
+            operation.Description += " Requires all workspace flags and Attachments:Enabled (default false). Files are at most 10 MB, allowlisted by type and matched to their content. Without a clean scanner result a file stays Quarantined and cannot be downloaded. Downloads are always attachments. Type checks are not a malware scan.";
+        }
+        if (controller == typeof(CompanyPlanController) || controller == typeof(IntegrationsController))
+        {
+            failures.Add(403); failures.Add(404); if (write) failures.Add(409);
+            operation.Description += controller == typeof(IntegrationsController)
+                ? " Requires all workspace flags and Integrations:Enabled (default false). Company Owner/Admin only. Key and signing secrets are returned once. Keys act as their creator inside one company and cannot reach accounts, membership, policy or key management. Webhook payloads carry identifiers only and follow the creator's current project access."
+                : " Requires all workspace flags and Platform:Enabled (default false). Plan changes are operator-only; no billing provider is connected. Export and closure are Owner-only with current-password proof. Export omits and counts private projects the owner cannot open. Closure makes the company read-only for 30 days and can be cancelled; deletion is a separate operator action.";
         }
         if (controller == typeof(NotificationsController)) { failures.Add(404); if (write) { failures.Add(403); failures.Add(429); } }
         if (controller == typeof(NotificationsController) && action.ActionName == "SetPreferences") failures.Add(409);

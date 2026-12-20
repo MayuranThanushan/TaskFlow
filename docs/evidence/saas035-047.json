@@ -1,0 +1,37 @@
+{
+  "release": "SaaS-035..042 and SaaS-044..047, local parts, with the interface redesign",
+  "date": "2026-12-20",
+  "status": "implemented and verified locally; nothing deployed and no shared database migrated",
+  "features": [
+    "advisory work in progress hint, labels, checklists, subtasks, blockers, related tasks, milestones, calendar and repeats",
+    "private task files with type checks, quarantine, quota and cleanup",
+    "capacity plans, read-only grace, customer export, 30-day closure, operator diagnostics and purge",
+    "scoped API keys and signed outbound webhooks",
+    "one navigation, shared colour system, light and dark themes, command palette, quick add and a Development demo company"
+  ],
+  "verification": {
+    "backend": { "passed": 507, "failed": 0, "skipped": 0, "scope": "complete suite on the dedicated local MySQL test schema, twenty migrations applied" },
+    "frontend": { "passed": 250, "failed": 0, "files": 28, "typecheck": "passed", "lint": "passed", "productionBuild": "passed" },
+    "operations": { "passed": 42 },
+    "contract": { "paths": 102, "operations": 136, "tenantControlInventory": "passed" },
+    "migrations": { "total": 20, "freshDatabase": "all twenty applied to a new throwaway database, then the demo company was created" },
+    "browser": {
+      "scope": "Chrome against the real API, a real throwaway database and the production security policy; sample data only",
+      "screens": 23,
+      "themes": ["light", "dark"],
+      "axe": "no findings for WCAG 2.0 to 2.2 A and AA plus best practices",
+      "widthsWithoutHorizontalOverflow": [320, 390, 768, 1024],
+      "minimumControlHeightAt390": 44,
+      "scriptErrors": 0,
+      "journeys": ["palette search", "open by keyboard", "checklist", "file upload", "quick add", "confirmed move and advisory limit", "confirmed delete", "theme persistence"]
+    }
+  },
+  "notVerified": [
+    "SaaS-043 billing: no provider chosen",
+    "SaaS-048..051 SSO, SCIM, residency and independent review: not started",
+    "cloud object storage and a live ClamAV scanner",
+    "webhook delivery to a third-party receiver",
+    "several API servers at once, hosted CI, public hosting and large-company load",
+    "review by people who use assistive technology, and usability sessions with real teams"
+  ]
+}

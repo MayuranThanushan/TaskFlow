@@ -1,0 +1,50 @@
+/* One colour system for every screen. Components use these names and never literal colours. */
+:root {
+  color-scheme: light;
+  --canvas: #f6f7fb; --surface: #ffffff; --surface-2: #f0f2f8; --surface-3: #e6e9f2; --sidebar: #fbfcfe;
+  --ink: #171c2b; --ink-2: #39435a; --muted: #566079; --line: #e2e6ef; --control-border: #7d88a0;
+  --accent: #4a52d4; --accent-strong: #3a41b5; --accent-ink: #3d45bd; --accent-soft: #eceefe; --on-accent: #ffffff; --focus: #4a52d4;
+  --success-ink: #1c6a4c; --success-soft: #e6f5ee; --success-line: #a9d5c1;
+  --warn-ink: #7a4d09; --warn-soft: #fdf3dc; --warn-line: #e2c27c;
+  --danger-ink: #ab2740; --danger-soft: #fdecef; --danger-line: #e5a9b5; --danger-fill: #b32942;
+  --status-todo: #99a4ba; --status-progress: #6b76ea; --status-done: #379a74;
+  --shadow-color: #1f2a5014; --shadow-1: 0 1px 2px #1f2a500d; --shadow-2: 0 6px 20px #1f2a5017; --shadow-3: 0 24px 70px #141c3a3d; --scrim: #141a2c73;
+  --label-slate: #566079; --label-slate-soft: #eceff5; --label-blue: #1f5ba8; --label-blue-soft: #e5f0fd;
+  --label-violet: #6a3fb5; --label-violet-soft: #f1eafd; --label-green: #1f6b45; --label-green-soft: #e4f5eb;
+  --label-amber: #7c5000; --label-amber-soft: #fdf1d6; --label-red: #a92c3d; --label-red-soft: #fdeaec;
+  --label-teal: #0f666b; --label-teal-soft: #def4f4; --label-pink: #a02c72; --label-pink-soft: #fce8f3;
+  --radius: 10px; --radius-lg: 14px;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #0f1219; --surface: #171b26; --surface-2: #1f2431; --surface-3: #2a3041; --sidebar: #131722;
+  --ink: #eceef6; --ink-2: #cdd3e1; --muted: #a2acc1; --line: #2a3041; --control-border: #6f7b95;
+  --accent: #5960dd; --accent-strong: #6a71e8; --accent-ink: #b3b8ff; --accent-soft: #262a4d; --on-accent: #ffffff; --focus: #9aa1ff;
+  --success-ink: #7fd6b0; --success-soft: #16342a; --success-line: #2d6650;
+  --warn-ink: #f0c66f; --warn-soft: #3a2d12; --warn-line: #77602a;
+  --danger-ink: #ff9dad; --danger-soft: #3d1b24; --danger-line: #7d3847; --danger-fill: #b93850;
+  --status-todo: #74809a; --status-progress: #7d87f5; --status-done: #43b186;
+  --shadow-color: #00000040; --shadow-1: 0 1px 2px #00000059; --shadow-2: 0 8px 24px #00000066; --shadow-3: 0 24px 70px #000000a6; --scrim: #05070cb3;
+  --label-slate: #b9c2d4; --label-slate-soft: #2a3140; --label-blue: #9cc7ff; --label-blue-soft: #1a3050;
+  --label-violet: #cdb2ff; --label-violet-soft: #33264f; --label-green: #8fdcb1; --label-green-soft: #183827;
+  --label-amber: #f2c871; --label-amber-soft: #3c2e11; --label-red: #ffa3af; --label-red-soft: #431e26;
+  --label-teal: #86dadd; --label-teal-soft: #143739; --label-pink: #ffa8d8; --label-pink-soft: #451f36;
+}
+/* Same values when the device asks for dark and no explicit choice was made. Keep both blocks identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --canvas: #0f1219; --surface: #171b26; --surface-2: #1f2431; --surface-3: #2a3041; --sidebar: #131722;
+    --ink: #eceef6; --ink-2: #cdd3e1; --muted: #a2acc1; --line: #2a3041; --control-border: #6f7b95;
+    --accent: #5960dd; --accent-strong: #6a71e8; --accent-ink: #b3b8ff; --accent-soft: #262a4d; --on-accent: #ffffff; --focus: #9aa1ff;
+    --success-ink: #7fd6b0; --success-soft: #16342a; --success-line: #2d6650;
+    --warn-ink: #f0c66f; --warn-soft: #3a2d12; --warn-line: #77602a;
+    --danger-ink: #ff9dad; --danger-soft: #3d1b24; --danger-line: #7d3847; --danger-fill: #b93850;
+    --status-todo: #74809a; --status-progress: #7d87f5; --status-done: #43b186;
+    --shadow-color: #00000040; --shadow-1: 0 1px 2px #00000059; --shadow-2: 0 8px 24px #00000066; --shadow-3: 0 24px 70px #000000a6; --scrim: #05070cb3;
+    --label-slate: #b9c2d4; --label-slate-soft: #2a3140; --label-blue: #9cc7ff; --label-blue-soft: #1a3050;
+    --label-violet: #cdb2ff; --label-violet-soft: #33264f; --label-green: #8fdcb1; --label-green-soft: #183827;
+    --label-amber: #f2c871; --label-amber-soft: #3c2e11; --label-red: #ffa3af; --label-red-soft: #431e26;
+    --label-teal: #86dadd; --label-teal-soft: #143739; --label-pink: #ffa8d8; --label-pink-soft: #451f36;
+  }
+}

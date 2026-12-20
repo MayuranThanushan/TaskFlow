@@ -88,7 +88,7 @@ describe('Task pages', () => {
   })
   it('preserves an opaque assignee filter while names fail to load and retries names independently', async () => {
     const state = setup(base + '/tasks?assigneeId=' + memberId, [{ ...item(), assigneeId: memberId }]); state.membersStatus = 503; const user = userEvent.setup()
-    expect(await screen.findByText('1 task')).toBeVisible(); expect(await screen.findByRole('button', { name: 'Retry assignee names' })).toBeVisible(); expect(screen.getByLabelText('Filter by assignee')).toHaveValue(memberId); expect(screen.getByRole('option', { name: 'User ID: ' + memberId })).toBeInTheDocument()
+    expect(await screen.findByText('1 task')).toBeVisible(); await user.click(screen.getByText('Filters')); expect(await screen.findByRole('button', { name: 'Retry assignee names' })).toBeVisible(); expect(screen.getByLabelText('Filter by assignee')).toHaveValue(memberId); expect(screen.getByRole('option', { name: 'User ID: ' + memberId })).toBeInTheDocument()
     await user.selectOptions(screen.getByLabelText('Sort tasks by'), 'priority'); await user.click(screen.getByRole('button', { name: 'Apply' })); await screen.findByText('1 task'); expect(new URLSearchParams(state.listQueries.at(-1)).get('assigneeId')).toBe(memberId)
     state.membersStatus = 200; await user.click(screen.getByRole('button', { name: 'Retry assignee names' })); expect(await screen.findByRole('option', { name: 'Teammate (Member)' })).toBeInTheDocument(); expect(screen.getByLabelText('Filter by assignee')).toHaveValue(memberId)
   })

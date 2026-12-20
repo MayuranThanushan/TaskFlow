@@ -42,7 +42,7 @@ function setup(path: string, enabled = true) {
 describe('company navigation', () => {
   it('lists companies and creates one using only its name, with a scoped overview URL', async () => {
     const state = setup('/companies'), user = userEvent.setup()
-    expect(await screen.findByRole('link', { name: 'Open Alpha' })).toHaveAttribute('href', '/companies/1/dashboard')
+    expect(await screen.findByRole('link', { name: /^Open\s*Alpha/ })).toHaveAttribute('href', '/companies/1/dashboard')
     await user.type(screen.getByLabelText('Company name'), 'Gamma')
     await user.click(screen.getByRole('button', { name: 'Create company' }))
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/companies/3/dashboard'))

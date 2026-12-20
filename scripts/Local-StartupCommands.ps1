@@ -33,6 +33,10 @@ $env:WorkspaceReads__Enabled = 'true'
 $env:WorkspaceWrites__Enabled = 'true'
 $env:WorkspaceLifecycle__Enabled = 'true'
 $env:Invitations__Enabled = 'true'
+$env:Planning__Enabled = 'true'
+$env:Attachments__Enabled = 'true'
+$env:Platform__Enabled = 'true'
+$env:Integrations__Enabled = 'true'
 '@
     } else { '# Existing backend preview flags are unchanged.' }
     $frontendFlags = if ($EnableSaasPreview) {
@@ -40,6 +44,10 @@ $env:Invitations__Enabled = 'true'
 $env:VITE_WORKSPACES_ENABLED = 'true'
 $env:VITE_WORKSPACE_LIFECYCLE_ENABLED = 'true'
 $env:VITE_INVITATIONS_ENABLED = 'true'
+$env:VITE_PLANNING_ENABLED = 'true'
+$env:VITE_ATTACHMENTS_ENABLED = 'true'
+$env:VITE_PLATFORM_ENABLED = 'true'
+$env:VITE_INTEGRATIONS_ENABLED = 'true'
 '@
     } else { '# Existing frontend preview flags are unchanged.' }
     $plan = @'

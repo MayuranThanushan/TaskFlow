@@ -1,5 +1,7 @@
 # Workspace UI and UX refresh
 
+The visual rules here were replaced on 20 December 2026 by the [design system](design-system.md). Behaviour below still applies.
+
 25 October 2026. The existing React application now shares a restrained indigo/slate design system, consistent controls and readable focus states. This is a local UI delivery; existing container/hosted release gates remain in the [handoff](handoff.md).
 
 ## Screens and behavior

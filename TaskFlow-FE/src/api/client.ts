@@ -31,6 +31,7 @@ export function asApiError(error: unknown): ApiError {
   const message = code?.startsWith('board.') ? 'The board position changed or its ordering limit was reached. Reload the affected columns before choosing a new position.'
     : code === 'mfa.administration_required' ? 'Open Account security and confirm your identity with a fresh authenticator code before this company action.'
     : code === 'quota.exceeded' ? 'Pilot capacity reached. Contact your company owner or operations team.'
+    : code === 'company.read_only' ? 'This company is read-only right now. Your work is safe and can still be read and exported. The company owner can see why in Plan & data.'
     : code === 'resource.conflict' ? 'This record changed. Your draft is kept. Compare the latest version before saving again.'
     : status === 428 ? 'Reload this record before making changes.'
     : status === 401 ? 'Email or password is incorrect, or the account is temporarily locked.'
@@ -102,7 +103,7 @@ export class ApiClient {
 
   async request<T>(config: AxiosRequestConfig, notifyUnauthorized = true): Promise<T> {
     if (this.workspaceId) {
-      if (!/^\/(projects|tasks|dashboard|activity|members|audit|ownership|leave|policy|invitations|notifications|work)(?:[/?]|$)/.test(config.url ?? '')) throw new ApiError('Invalid company resource.')
+      if (!/^\/(projects|tasks|dashboard|activity|members|audit|ownership|leave|policy|invitations|notifications|work|views|view-preferences|plan|export|closure|api-keys|webhooks)(?:[/?]|$)/.test(config.url ?? '')) throw new ApiError('Invalid company resource.')
       const signal = config.signal ? AbortSignal.any([config.signal as AbortSignal, this.controller.signal]) : this.controller.signal
       return this.sessionClient!.dispatch<T>({ ...config, signal }, notifyUnauthorized, '/api/v2/workspaces/' + this.workspaceId)
     }

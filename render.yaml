@@ -34,6 +34,22 @@ services:
         value: "false"
       - key: VITE_NOTIFICATIONS_ENABLED
         value: "false"
+      - key: Planning__Enabled
+        value: "false"
+      - key: VITE_PLANNING_ENABLED
+        value: "false"
+      - key: Attachments__Enabled
+        value: "false"
+      - key: VITE_ATTACHMENTS_ENABLED
+        value: "false"
+      - key: Platform__Enabled
+        value: "false"
+      - key: VITE_PLATFORM_ENABLED
+        value: "false"
+      - key: Integrations__Enabled
+        value: "false"
+      - key: VITE_INTEGRATIONS_ENABLED
+        value: "false"
       - key: WorkspaceReads__Enabled
         value: "true"
       - key: WorkspaceWrites__Enabled

@@ -1,6 +1,18 @@
+import { shortDateTime } from '../../components/dates'
+import { SavedViews } from '../views/SavedViews'
+import { MoreFilters } from '../../components/MoreFilters'
+import { useTaskCreated } from '../../hooks/use-task-created'
+import { ProjectNav } from '../projects/ProjectNav'
+import { PlanBadges } from '../planning/Chips'
+import { useProjectPlan } from '../planning/use-project-plan'
+import type { Label, ProjectPlan, TaskPlanSummary } from '../planning/types'
+import { attachmentsEnabled, planningEnabled } from '../flags'
+import '../planning/planning.css'
 import { LazyPanelBoundary } from '../../components/LazyPanelBoundary'
 import { lazy, Suspense } from 'react'
 const TaskWatchControl = lazy(() => import('./TaskWatchControl').then(module => ({ default: module.TaskWatchControl })))
+const TaskPlanning = lazy(() => import('../planning/TaskPlanning').then(module => ({ default: module.TaskPlanning })))
+const Attachments = lazy(() => import('../planning/Attachments').then(module => ({ default: module.Attachments })))
 import { CommentThread } from './CommentThread'
 import { useProjectWrite, useProjectAccess } from '../companies/use-project-write'
 import { Pagination, TableRegion, FieldError, Confirmation } from '../../components/Feedback'
@@ -18,18 +30,19 @@ import { useApiResource } from '../../hooks/use-api-resource'
 import type { ProjectDetails } from '../projects/types'
 import type { TaskItem, TaskPage } from './types'
 
-const statusText = { ToDo: 'To Do', InProgress: 'In Progress', Done: 'Completed' }
-function deadline(value: string | null) { return value ? new Date(value).toLocaleString() : 'No deadline' }
+const statusText = { ToDo: 'To do', InProgress: 'In progress', Done: 'Completed' }
+function deadline(value: string | null) { return value ? shortDateTime(value) : 'No deadline' }
 function Failure({ status, message, retry }: { status: number | undefined; message: string; retry: () => void }) {
   return <div className="project-state"><h1>{status === 404 ? 'Task or project not available.' : status === 400 ? 'That task link is invalid.' : 'We could not load this task view.'}</h1><p role="alert">{status === 404 ? 'It may have been removed, or you may not have access.' : message}</p>{status !== 404 && status !== 400 && <button className="button subtle" onClick={retry}>Try again</button>}</div>
 }
 type TaskAssignee = { userId: string; displayName: string; role: string }
-function TaskQuery({ params, apply, assignees, assigneesFailed, retryAssignees }: { params: URLSearchParams; apply: (next: URLSearchParams) => void; assignees: TaskAssignee[]; assigneesFailed: boolean; retryAssignees: () => void }) {
+function TaskQuery({ params, apply, assignees, assigneesFailed, retryAssignees, labels }: { labels: Label[]; params: URLSearchParams; apply: (next: URLSearchParams) => void; assignees: TaskAssignee[]; assigneesFailed: boolean; retryAssignees: () => void }) {
   const [search, setSearch] = useState(params.get('search') ?? '')
   const [pageSize, setPageSize] = useState(params.get('pageSize') ?? '20')
   const [status, setStatus] = useState(params.get('status') ?? '')
   const [priority, setPriority] = useState(params.get('priority') ?? '')
   const [assignee, setAssignee] = useState(params.get('assigneeId') ?? '')
+  const [label, setLabel] = useState(params.get('labelId') ?? '')
   const [sortBy, setSortBy] = useState(params.get('sortBy') ?? 'createdAtUtc')
   const [direction, setDirection] = useState(params.get('sortDirection') ?? 'desc')
   return <form className="project-filters" aria-label="Find tasks" onSubmit={event => {
@@ -39,16 +52,20 @@ function TaskQuery({ params, apply, assignees, assigneesFailed, retryAssignees }
     if (status) next.set('status', status)
     if (priority) next.set('priority', priority)
     if (assignee) next.set('assigneeId', assignee)
+    if (label) next.set('labelId', label)
     apply(next)
   }}>
     <div><label htmlFor="task-search">Search tasks</label><input id="task-search" type="search" maxLength={200} value={search} onChange={event => setSearch(event.target.value)} /></div>
+    <button className="button primary">Apply</button>
+    <MoreFilters active={['status', 'priority', 'assigneeId', 'labelId'].filter(key => params.get(key)).length}>
     <div><label htmlFor="task-filter-status">Filter by status</label><select id="task-filter-status" value={status} onChange={event => setStatus(event.target.value)}><option value="">All statuses</option>{Object.entries(statusText).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
     <div><label htmlFor="task-filter-priority">Filter by priority</label><select id="task-filter-priority" value={priority} onChange={event => setPriority(event.target.value)}><option value="">All priorities</option>{['Low', 'Medium', 'High'].map(value => <option key={value}>{value}</option>)}</select></div>
     <div><label htmlFor="task-filter-assignee">Filter by assignee</label><select id="task-filter-assignee" value={assignee} onChange={event => setAssignee(event.target.value)}><option value="">All assignees</option>{assignee && !assignees.some(member => member.userId === assignee) && <option value={assignee}>User ID: {assignee}</option>}{assignees.map(member => <option key={member.userId} value={member.userId}>{member.displayName} ({member.role})</option>)}</select>{assigneesFailed && <><p className="field-hint">Assignee names could not be loaded. Other filters still work.</p><button className="text-button" type="button" onClick={retryAssignees}>Retry assignee names</button></>}</div>
+    {(labels.length > 0 || label) && <div><label htmlFor="task-filter-label">Filter by label</label><select id="task-filter-label" value={label} onChange={event => setLabel(event.target.value)}><option value="">All labels</option>{label && !labels.some(item => item.id === label) && <option value={label}>Label from this link</option>}{labels.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></div>}
     <div><label htmlFor="task-sort">Sort tasks by</label><select id="task-sort" value={sortBy} onChange={event => setSortBy(event.target.value)}><option value="createdAtUtc">Created date</option><option value="title">Title</option><option value="priority">Priority</option><option value="dueDateUtc">Deadline</option></select></div>
     <div><label htmlFor="task-direction">Task order</label><select id="task-direction" value={direction} onChange={event => setDirection(event.target.value)}><option value="desc">Descending</option><option value="asc">Ascending</option></select></div>
     <div><label htmlFor="task-page-size">Per page</label><select id="task-page-size" value={pageSize} onChange={event => setPageSize(event.target.value)}>{[10, 20, 50, 100].map(size => <option key={size}>{size}</option>)}</select></div>
-    <button className="button subtle">Apply</button><button className="button subtle" type="button" onClick={() => apply(new URLSearchParams())}>Reset</button>
+    <button className="button subtle" type="button" onClick={() => apply(new URLSearchParams())}>Reset</button></MoreFilters>
   </form>
 }
 export function TasksPage({ client }: { client: ApiClient }) {
@@ -59,23 +76,26 @@ export function TasksPage({ client }: { client: ApiClient }) {
   const canWrite = useProjectWrite(client, projectId)
   const path = '/projects/' + encodeURIComponent(projectId)
   const members = useApiResource<{ items: TaskAssignee[] }>(client, path + '/members')
-  const filtered = ['search', 'status', 'priority', 'assigneeId'].some(key => params.get(key)?.trim())
+  const filtered = ['search', 'status', 'priority', 'assigneeId', 'labelId'].some(key => params.get(key)?.trim())
   const { result, retry } = useApiResource<TaskPage>(client, path + '/tasks' + (query ? '?' + query : ''))
+  const planning = useProjectPlan(client, projectId, result.status === 'ready' ? result.data : undefined)
+  useTaskCreated(retry, projectId)
   const page = (value: number) => { const next = new URLSearchParams(params); next.set('page', String(value)); setParams(next) }
-  return <section className="projects-page"><Link className="text-link" to={path}>Back to project</Link>
-    <div className="page-heading"><div><p className="eyebrow">Project work</p><h1>Tasks</h1></div><div className="form-actions">{client.resourceKey.startsWith('workspace:') && <Link className="button subtle" to={path + '/board'}>Board view</Link>}{canWrite && <Link className="button primary" to={path + '/tasks/new'}>New task</Link>}</div></div>
+  return <section className="projects-page"><ProjectNav client={client} projectId={projectId} />
+    <div className="page-heading"><div><h1>Tasks</h1></div><div className="form-actions">{canWrite && <Link className={client.resourceKey.startsWith('workspace:') ? 'button subtle' : 'button primary'} to={path + '/tasks/new'}>New task</Link>}</div></div>
     {location.state?.deleted && <p role="status" className="notice">Task deleted.</p>}
-    <TaskQuery key={query} params={params} apply={setParams} assignees={members.result.status === 'ready' ? members.result.data.items : []} assigneesFailed={members.result.status === 'error'} retryAssignees={members.retry} />
+    <TaskQuery labels={planning.plan?.labels ?? []} key={query} params={params} apply={setParams} assignees={members.result.status === 'ready' ? members.result.data.items : []} assigneesFailed={members.result.status === 'error'} retryAssignees={members.retry} />
+    <SavedViews client={client} surface="tasks" projectId={projectId} />
     {result.status === 'loading' && <p role="status">Loading tasks...</p>}
     {result.status === 'error' && (result.error.status === 400 ? <div className="error-summary" role="alert"><p>These task filters are invalid. Reset the filters or choose supported values and apply again.</p><button className="button subtle" onClick={() => setParams(new URLSearchParams())}>Reset invalid filters</button></div> : <Failure status={result.error.status} message={result.error.message} retry={retry} />)}
     {result.status === 'ready' && <><p role="status">{result.data.totalCount} {result.data.totalCount === 1 ? 'task' : 'tasks'}</p>
       {result.data.items.length === 0 ? <div className="empty-workspace"><h2>{result.data.totalCount > 0 ? 'No tasks on this page.' : filtered ? 'No tasks match your filters.' : 'No tasks yet.'}</h2><p>Create a task or adjust your filters to find work here.</p>{result.data.totalCount > 0 && <button className="button subtle" onClick={() => page(1)}>Go to first page</button>}</div>
-         : <TableRegion label="Project task table, scroll horizontally for more columns"><table className="task-table"><caption className="sr-only">Project tasks and their current status, priority, assignee and deadline</caption><thead><tr><th scope="col">Task name</th><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Assignee</th><th scope="col">Due date</th><th scope="col">Actions</th></tr></thead><tbody>{result.data.items.map(task => <TaskRow canWrite={canWrite} key={task.id} task={task} client={client} now={now} members={members.result.status === 'ready' ? members.result.data.items : []} refresh={retry} />)}</tbody></table></TableRegion>}
+         : <TableRegion label="Project task table, scroll horizontally for more columns"><table className="task-table"><caption className="sr-only">Project tasks and their current status, priority, assignee and deadline</caption><thead><tr><th scope="col">Task name</th><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Assignee</th><th scope="col">Due date</th><th scope="col">Actions</th></tr></thead><tbody>{result.data.items.map(task => <TaskRow plan={planning.tasks.get(task.id)} project={planning.plan} canWrite={canWrite} key={task.id} task={task} client={client} now={now} members={members.result.status === 'ready' ? members.result.data.items : []} refresh={retry} />)}</tbody></table></TableRegion>}
       <Pagination label="Task pages" page={result.data.page} totalPages={result.data.totalPages} onPage={page} />
     </>}
   </section>
 }
-function TaskRow({ task, client, now, members, refresh, canWrite }: { canWrite: boolean; task: TaskItem; client: ApiClient; now: number; members: TaskAssignee[]; refresh: () => void }) {
+function TaskRow({ task, client, now, members, refresh, canWrite, plan, project }: { plan?: TaskPlanSummary; project?: ProjectPlan; canWrite: boolean; task: TaskItem; client: ApiClient; now: number; members: TaskAssignee[]; refresh: () => void }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const lock = useRef(false)
@@ -90,7 +110,7 @@ function TaskRow({ task, client, now, members, refresh, canWrite }: { canWrite: 
     } catch (failure) { if (alive.current) setError(asApiError(failure).message) }
     finally { lock.current = false; if (alive.current) setPending(false) }
   }
-  return <tr aria-busy={pending}><td><Link className="task-name" to={'/tasks/' + encodeURIComponent(task.id)}>{task.title}</Link>{task.description && <span className="task-description-preview">{task.description}</span>}{error && <><p className="field-error" role="alert">{error}</p><button className="button subtle" onClick={refresh}>Reload task list</button></>}</td>
+  return <tr aria-busy={pending}><td><Link className="task-name" to={'/tasks/' + encodeURIComponent(task.id)}>{task.title}</Link>{task.description && <span className="task-description-preview">{task.description}</span>}<PlanBadges plan={plan} labels={project?.labels ?? []} milestone={project?.milestones.find(item => item.id === plan?.milestoneId)?.name} />{error && <><p className="field-error" role="alert">{error}</p><button className="button subtle" onClick={refresh}>Reload task list</button></>}</td>
     <td><select className={'inline-status badge-' + task.status.toLowerCase()} aria-label={'Status for ' + task.title} disabled={pending || !canWrite} value={task.status} onChange={event => void changeStatus(event.target.value as TaskItem['status'])}>{Object.entries(statusText).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>{pending && <span className="sr-only" role="status">Saving task status...</span>}</td>
     <td><Badge value={task.priority}>{task.priority}</Badge></td><td>{task.assigneeId ? members.find(member => member.userId === task.assigneeId)?.displayName ?? 'User ' + task.assigneeId : <span className="unassigned">Unassigned</span>}</td>
     <td><span className={task.dueDateUtc && new Date(task.dueDateUtc).getTime() < now && task.status !== 'Done' ? 'overdue-label' : ''}>{deadline(task.dueDateUtc)}</span></td>
@@ -191,14 +211,22 @@ export function TaskDetailPage({ client }: { client: ApiClient }) {
     {result.status === 'loading' && <p role="status">Loading task...</p>}{result.status === 'error' && <Failure status={result.error.status} message={result.error.message} retry={retry} />}
     {result.status === 'ready' && <>{location.state?.created && <p role="status" className="notice">Task created.</p>}{location.state?.updated && <p role="status" className="notice">Task updated.</p>}{location.state?.statusUpdated && <p role="status" className="notice">Task status updated.</p>}<div className="page-heading"><h1 className="task-title">{result.data.title}</h1></div>
       <TaskActions key={taskId} client={client} task={result.data} refresh={retry} />
-      <section className="project-about"><h2>Task details</h2><p className="project-description">{result.data.description || 'No description added.'}</p><dl className="task-details"><div><dt>Status</dt><dd><Badge value={result.data.status}>{statusText[result.data.status]}</Badge></dd></div><div><dt>Priority</dt><dd><Badge value={result.data.priority} /></dd></div><div><dt>Assignee ID</dt><dd>{result.data.assigneeId ?? 'Unassigned'}</dd></div><div><dt>Deadline</dt><dd>{deadline(result.data.dueDateUtc)}</dd></div><div><dt>Created</dt><dd>{new Date(result.data.createdAtUtc).toLocaleString()}</dd></div></dl><p className="field-hint">Times are shown in your local time zone.</p></section>
-      <Link className="text-link" to={'/projects/' + encodeURIComponent(result.data.projectId)}>View project progress</Link>
+      <section className="project-about"><h2>Task details</h2><p className="project-description">{result.data.description || 'No description added.'}</p><dl className="task-details"><div><dt>Status</dt><dd><Badge value={result.data.status}>{statusText[result.data.status]}</Badge></dd></div><div><dt>Priority</dt><dd><Badge value={result.data.priority} /></dd></div><div><dt>Assignee</dt><dd><Assignee client={client} task={result.data} /></dd></div><div><dt>Deadline</dt><dd>{deadline(result.data.dueDateUtc)}</dd></div><div><dt>Created</dt><dd>{shortDateTime(result.data.createdAtUtc)}</dd></div></dl><p className="field-hint">Times are shown in your local time zone.</p></section>
+      {client.resourceKey.startsWith('workspace:') && planningEnabled() && <LazyPanelBoundary key={'plan:' + client.resourceKey + ':' + taskId} className="panel" title="Planning unavailable" message="The planning tools could not load. Reload to get the current version." reloadLabel="Reload task"><Suspense fallback={<p role="status">Loading planning tools...</p>}><TaskPlanning client={client} task={result.data} /></Suspense></LazyPanelBoundary>}
+      {client.resourceKey.startsWith('workspace:') && attachmentsEnabled() && <LazyPanelBoundary key={'files:' + client.resourceKey + ':' + taskId} className="panel" title="Files unavailable" message="The files panel could not load. Reload to get the current version." reloadLabel="Reload task"><Suspense fallback={<p role="status">Loading files...</p>}><Attachments client={client} taskId={taskId} /></Suspense></LazyPanelBoundary>}
       {client.resourceKey.startsWith('workspace:') && import.meta.env.VITE_TASK_WATCHERS_ENABLED === 'true' && <LazyPanelBoundary key={'watch:' + client.resourceKey + ':' + taskId} className="task-watching" title="Task watching unavailable" message="The task watching controls could not load. Reload to get the current version." reloadLabel="Reload task"><Suspense fallback={<p role="status">Loading task watching controls...</p>}><TaskWatchControl client={client} taskId={taskId} /></Suspense></LazyPanelBoundary>}
       {client.resourceKey.startsWith('workspace:') && import.meta.env.VITE_COMMENTS_ENABLED === 'true' && <CommentThread key={client.resourceKey + ':' + taskId} client={client} taskId={taskId} />}
     </>}
   </section>
 }
 
+function Assignee({ client, task }: { client: ApiClient; task: TaskItem }) {
+  return !task.assigneeId ? <>Unassigned</> : client.resourceKey.startsWith('workspace:') ? <AssigneeName client={client} task={task} /> : <>User {task.assigneeId}</>
+}
+function AssigneeName({ client, task }: { client: ApiClient; task: TaskItem }) {
+  const { result } = useApiResource<{ items: TaskAssignee[] }>(client, '/projects/' + encodeURIComponent(task.projectId) + '/members')
+  return <>{result.status === 'ready' ? result.data.items.find(member => member.userId === task.assigneeId)?.displayName ?? 'Former project member' : result.status === 'loading' ? 'Loading...' : 'User ' + task.assigneeId}</>
+}
 function TaskActions({ client, task, refresh }: { client: ApiClient; task: TaskItem; refresh: () => void }) {
   const { session } = useAuth(); const navigate = useNavigate()
   const project = useApiResource<ProjectDetails>(client, '/projects/' + encodeURIComponent(task.projectId))

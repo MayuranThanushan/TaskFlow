@@ -11,6 +11,24 @@ public sealed class TaskFlowDbContext(DbContextOptions<TaskFlowDbContext> option
     : IdentityDbContext<ApplicationUser, IdentityRole<long>, long>(options)
 {
     private readonly AuditCapture auditCapture = new();
+    public DbSet<Attachment> Attachments => Set<Attachment>();
+    public DbSet<WorkspacePlan> WorkspacePlans => Set<WorkspacePlan>();
+    public DbSet<WorkspaceClosure> WorkspaceClosures => Set<WorkspaceClosure>();
+    public DbSet<OperatorAction> OperatorActions => Set<OperatorAction>();
+    public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
+    public DbSet<Webhook> Webhooks => Set<Webhook>();
+    public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
+    public DbSet<TaskLabel> TaskLabels => Set<TaskLabel>();
+    public DbSet<TaskLabelLink> TaskLabelLinks => Set<TaskLabelLink>();
+    public DbSet<ChecklistItem> ChecklistItems => Set<ChecklistItem>();
+    public DbSet<TaskLink> TaskLinks => Set<TaskLink>();
+    public DbSet<Milestone> Milestones => Set<Milestone>();
+    public DbSet<TaskMilestone> TaskMilestones => Set<TaskMilestone>();
+    public DbSet<RecurrenceRule> RecurrenceRules => Set<RecurrenceRule>();
+    public DbSet<RecurrenceInstance> RecurrenceInstances => Set<RecurrenceInstance>();
+    public DbSet<ProjectPlanSettings> ProjectPlanSettings => Set<ProjectPlanSettings>();
+    public DbSet<SavedView> SavedViews => Set<SavedView>();
+    public DbSet<ViewPreference> ViewPreferences => Set<ViewPreference>();
     public DbSet<NotificationScheduleCursor> NotificationScheduleCursors => Set<NotificationScheduleCursor>();
     public DbSet<TaskWatcher> TaskWatchers => Set<TaskWatcher>();
     public DbSet<WatcherNotificationIntent> WatcherNotificationIntents => Set<WatcherNotificationIntent>();

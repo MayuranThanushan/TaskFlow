@@ -89,7 +89,7 @@ describe('recipient inbox', () => {
   })
   it('ignores a delayed old-company response and clears private rows and preference drafts', async () => {
     const { state, user } = setup(); let release!: () => void; state.wait = new Promise<void>(resolve => { release = resolve })
-    await waitFor(() => expect(state.lists.length).toBeGreaterThan(0)); await user.click(screen.getByRole('button', { name: 'Switch to Beta' })); await screen.findByText('Beta')
+    await waitFor(() => expect(state.lists.length).toBeGreaterThan(0)); await user.click(screen.getByRole('button', { name: 'Switch to Beta' })); await screen.findByRole('link', { name: /^Beta/ })
     state.wait = null; await act(async () => { release() }); await screen.findByRole('heading', { name: 'Your inbox is clear' }); expect(screen.queryByText('<script>Review work</script>')).not.toBeInTheDocument()
   })
   it('clears the inbox when the current session expires during a write', async () => {

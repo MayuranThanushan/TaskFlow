@@ -80,5 +80,6 @@ public enum ActivityAction
 {
     ProjectCreated, ProjectUpdated, ProjectDeleted, MemberAdded, MemberRemoved,
     TaskCreated, TaskUpdated, TaskAssigned, TaskUnassigned, TaskStatusChanged, TaskDeleted,
-    MemberRoleChanged, ProjectOwnershipTransferred, TaskMoved, TaskRankRebalanced
+    MemberRoleChanged, ProjectOwnershipTransferred, TaskMoved, TaskRankRebalanced,
+    TaskPlanChanged, ProjectPlanChanged, AttachmentAdded, AttachmentDeleted
 }

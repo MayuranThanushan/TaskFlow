@@ -60,7 +60,7 @@ describe('company board UI', () => {
     expect(screen.getByRole('heading', { name: 'Project board' })).toBeInTheDocument()
     for (const name of ['To do', 'In progress', 'Completed']) expect(screen.getByRole('region', { name })).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Project completion' })).toHaveAttribute('value', '1')
-    expect(screen.getByRole('link', { name: 'List view' })).toHaveAttribute('href', '/companies/1/projects/41/tasks')
+    expect(screen.getByRole('link', { name: 'List' })).toHaveAttribute('href', '/companies/1/projects/41/tasks')
   })
   it('paginates one column beyond 100 cards without truncating its total or changing other pages', async () => {
     const { state } = setup({ extra: 120 }); await loaded()

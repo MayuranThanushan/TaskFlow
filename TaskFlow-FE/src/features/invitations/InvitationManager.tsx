@@ -1,3 +1,4 @@
+import { shortDateTime } from '../../components/dates'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -10,7 +11,7 @@ import { useCompany } from '../companies/company-context'
 import { Confirmation, FieldError, Pagination, RetryError } from '../../components/Feedback'
 type Invitation = components['schemas']['InvitationDto']
 type PreviewProject = components['schemas']['ProjectDto']
-const date = (s: string) => new Date(s).toLocaleString()
+const date = (s: string) => shortDateTime(s)
 export function InvitationManagerPage({ client }: { client: ApiClient }) {
   const { workspaceId = '', projectId } = useParams(), { role, invitationsEnabled } = useCompany(), { session } = useAuth()
   if (!invitationsEnabled) return <section className="projects-page"><h1>Invitations unavailable</h1><p>Invitations are not enabled on this deployment.</p></section>
