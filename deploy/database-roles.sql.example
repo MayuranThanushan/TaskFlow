@@ -125,6 +125,10 @@ GRANT UPDATE (State, Outcome, CompletedAtUtc, AvailableAtUtc) ON taskflow.Watche
 -- SaaS-031 BoardRank: existing runtime Tasks INSERT/UPDATE grants cover rank writes.
 -- Apply migration seventeen with the migration identity; no worker DDL/rank-write grant is added.
 
+-- SaaS-034 saved views and defaults (see docs/saas/saved-views.md). Preferences are replaced, never deleted.
+GRANT SELECT, INSERT, UPDATE, DELETE ON taskflow.SavedViews TO 'taskflow'@'%';
+GRANT SELECT, INSERT, UPDATE ON taskflow.ViewPreferences TO 'taskflow'@'%';
+
 -- SaaS-036..038 planning. Removable planning rows need DELETE; tasks and history do not.
 GRANT SELECT, INSERT, UPDATE, DELETE ON taskflow.TaskLabels TO 'taskflow'@'%';
 GRANT SELECT, INSERT, UPDATE, DELETE ON taskflow.TaskLabelLinks TO 'taskflow'@'%';

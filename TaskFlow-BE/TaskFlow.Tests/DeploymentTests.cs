@@ -99,6 +99,28 @@ public sealed class DeploymentTests : IDisposable
     }
 }
 
+public sealed class DatabaseReadinessProbeTests
+{
+    // A hosted database's first TLS handshake can outlast the platform's health probe.
+    [Fact]
+    public async Task AProbeThatGivesUpDoesNotCancelTheCheckAndTheNextProbeSharesIt()
+    {
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); var runs = 0;
+        var probe = TaskFlow.Api.Health.DatabaseReadinessProbe.With(async () => { Interlocked.Increment(ref runs); await release.Task; return new(TaskFlow.Api.Health.DatabaseReadinessProbe.Ready); });
+        using var telemetry = new TaskFlow.Api.Telemetry.ServiceTelemetry();
+        var check = new TaskFlow.Api.Health.DatabaseReadinessCheck(probe, Microsoft.Extensions.Logging.Abstractions.NullLogger<TaskFlow.Api.Health.DatabaseReadinessCheck>.Instance, telemetry);
+        using (var impatient = new CancellationTokenSource(TimeSpan.FromMilliseconds(50)))
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => check.CheckHealthAsync(new(), impatient.Token));
+        var second = check.CheckHealthAsync(new());
+        Assert.False(second.IsCompleted);
+        release.SetResult();
+        Assert.Equal(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Healthy, (await second).Status);
+        Assert.Equal(1, runs);
+        Assert.Equal(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Healthy, (await check.CheckHealthAsync(new())).Status);
+        Assert.Equal(2, runs);
+    }
+}
+
 [Collection(MySqlCollection.Name)]
 public sealed class DatabaseReadinessTests(MySqlFixture fixture)
 {

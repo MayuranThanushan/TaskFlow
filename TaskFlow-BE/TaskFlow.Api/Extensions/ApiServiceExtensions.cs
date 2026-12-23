@@ -57,6 +57,7 @@ public static class ApiServiceExtensions
                 result.ContentTypes.Add("application/problem+json");
                 return result;
             });
+        services.AddSingleton(provider => new TaskFlow.Api.Health.DatabaseReadinessProbe(provider.GetRequiredService<IServiceScopeFactory>()));
         services.AddHealthChecks().AddCheck<TaskFlow.Api.Health.DatabaseReadinessCheck>(
             "database", tags: ["ready"], timeout: TimeSpan.FromSeconds(5));
         services.AddOpenApi(options =>
