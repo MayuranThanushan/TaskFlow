@@ -1,8 +1,39 @@
 # Repair the Render database readiness failure
 
-The 15 November 2026 logs show a successful container build followed by repeated `database.schema_mismatch` and readiness HTTP 503. The connected database's EF migration history differs from the image. This is not a frontend install/build failure. The current checkout expects seventeen migrations. Missing migrations, a different selected database or a newer database paired with an older image can all cause this code.
+## 23 December 2026: 16 of 20 migrations
 
-The repair keeps the database readiness gate. Render must receive HTTP 200 from `/api/v1/health/ready` before the release is accepted; changing the health path to liveness would hide the broken schema.
+**Symptom.** The image builds and starts, then `/api/v1/health/ready` keeps returning 503 with:
+
+```text
+database.schema_mismatch; 20 expected, 16 applied, 4 pending, 0 unrecognized
+```
+
+**Cause.** The TiDB database was last migrated for SaaS-028. This build also needs `BoardRank`, `SavedViews`, `Planning` and `Platform`. Render never migrates on deploy, so the four have to be applied once from your computer. Nothing is wrong with the image, the Render settings or the data.
+
+**Fix.**
+
+1. Back up the TiDB database (TiDB Cloud -> cluster -> Backup, or follow the [backup guide](backup-recovery.md)).
+2. Check, then apply, from `D:\TaskFlow` on `main`. Paste the private **migration** connection for the `taskflow` database at the hidden prompt each time:
+
+   ```powershell
+   git switch main; git pull --ff-only origin main
+   .\scripts\Repair-HostedDatabase.ps1
+   .\scripts\Repair-HostedDatabase.ps1 -Apply
+   ```
+
+   The first command should list the four migrations above. The second should end with `database.migration_completed` and `pendingMigrationCount: 0`.
+3. If Render uses a restricted runtime account, grant it the new tables from [database-roles.sql.example](../deploy/database-roles.sql.example) (the sections marked SaaS-031, SaaS-034 and SaaS-036 onwards). If TiDB rejects a column-level `GRANT`, grant the same privilege on the whole table. If the runtime account already has full rights on `taskflow`, skip this step.
+4. In Render, choose **Manual Deploy -> Deploy latest commit**, then check `/api/v1/health/ready` returns 200.
+
+The new features stay off on Render (`render.yaml` sets their flags to false), so applying the schema changes nothing users can see. Turn a feature on only after its hosting checks in the [documentation index](documentation-index.md) pass.
+
+**Rehearsed on 23 December 2026** against TiDB v8.5.0 in a throwaway container, starting from exactly 16 migrations. The real repair script applied all four. CHECK constraints are off by default on TiDB, and the migrations handle that. Readiness then reported healthy. The demo company was created, the board-rank backfill ran on real rows, and eight browser journeys passed (search, checklist, file upload, quick add, confirmed move, delete, theme) with no server errors. TiDB Cloud may run a newer patch than v8.5.0.
+
+**About the `Authentication to host ... failed (I/O error)` entry.** This happened on the first probe after a cold start. The TLS handshake to TiDB took longer than Render's probe timeout, Render hung up, and the database driver threw while it was being cancelled. It did not cause the failure. Since 23 December, the readiness check finishes its own connection attempt when a probe gives up, so the next probe reuses the warm connection, and that error is no longer logged.
+
+## Background
+
+The readiness gate stays. Render must receive HTTP 200 from `/api/v1/health/ready` before it accepts a release. Pointing the health check at liveness instead would hide a broken schema. Missing migrations, a different database, or a newer database with an older image all produce `database.schema_mismatch`.
 
 ## Error 1142 and a connection ending in /sys
 
@@ -102,7 +133,7 @@ dotnet TaskFlow.Api.dll --database-update
 
 Supply its migration connection through environment or a dedicated private key-per-file directory. Do not change the Render web start command to a maintenance command. Normal web startup never migrates automatically.
 
-If the repair fails, share only its safe `code`, migration counts and `databaseErrorNumber` (if present), not the connection. The tool intentionally withholds raw exception strings. This repository fix has been rehearsed locally; applying it to the actual TiDB instance requires the owner's private connection and the resulting hosted readiness check.
+If the repair fails, share only its safe `code`, migration counts and `databaseErrorNumber` (if present), not the connection. The tool intentionally withholds raw exception strings. Applying the repair to the real TiDB instance needs the owner's private connection, followed by the hosted readiness check.
 
 <!-- current-documentation-index -->
 Current implementation, release boundaries and rollout gates: [documentation index](documentation-index.md). Release-specific counts and follow-ups above describe their recorded release.

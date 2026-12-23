@@ -24,7 +24,7 @@ Reviewed for SaaS-047 on 20 December 2026. This index is the current entry point
 
 | Need | Guide |
 | --- | --- |
-| Set up and run manually | [Repository README](../README.md), [database setup](database-setup.md), [logging/startup](logging-and-startup.md) |
+| Set up and run manually | [Local setup](local-setup.md), [database setup](database-setup.md), [logging/startup](logging-and-startup.md) |
 | Understand company access and writes | [SaaS architecture](saas-architecture.md), [permissions](saas/permissions.md), [workspace reads](saas/workspace-reads.md), [workspace writes](saas/workspace-writes.md) |
 | Build against the API | [Typed contract workflow](contracts/README.md), [API amendments](contracts/api-baseline.md), [board reads](saas/board-read-model.md) |
 | Test or prepare a release | [Testing](testing.md), [CI gates](ci-release-gates.md), [release runbook](release-runbook.md), [backup/recovery](backup-recovery.md) |
@@ -109,7 +109,8 @@ All listed guides were checked for release/navigation context. Current workflow/
 | [TaskFlow ordered delivery backlog](../Documents/Delivery-Backlog.md) | Original plan/assessment with current implementation note |
 | [TaskFlow feature release roadmap](../Documents/Feature-Release-Roadmap.md) | Product sequencing and current next work |
 | [TaskFlow product and SaaS gap assessment](../Documents/Product-Gap-Assessment.md) | Original plan/assessment with current implementation note |
-| [TaskFlow](../README.md) | Setup, workflow or module entry point |
+| [TaskFlow requirements specification](../README.md) | Product requirements (SRS/FRD) |
+| [Run TaskFlow on Windows](local-setup.md) | Setup, workflow or module entry point |
 | [TaskFlow frontend](../TaskFlow-FE/README.md) | Setup, workflow or module entry point |
 | [Published-app browser review](../tests/browser/README.md) | Setup, workflow or module entry point |
 | [SaaS-031: server-owned rank and atomic board movement](saas/board-moves.md) | Current move API, migration and reconciliation contract |
